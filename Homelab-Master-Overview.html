@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Homelab Stack — Master Overview 2025/2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@300;400;500;600;700&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Univia Pro';src:local('Univia Pro'),local('UniviaPro-Bold');font-weight:100 900;font-style:normal;font-display:swap}
+:root{
+  --bg:#07040f;--s1:#0b0718;--s2:#0f0a1e;--bd:#1a0f2e;--bd2:#2a1850;
+  --tx:#e2d5ff;--mu:#8a6fc4;--dim:#3d2468;
+  /* accent per phase */
+  --c0:#e2231a;  /* foundation = red */
+  --c1:#f59e0b;  /* phase1 = amber */
+  --c2:#10b981;  /* phase2 = emerald */
+  --c3:#3b82f6;  /* phase3 = blue */
+  --c4:#a855f7;  /* phase4 = purple */
+  --c5:#ec4899;  /* phase5 = pink */
+  --cy:#22d3ee;--yw:#fbbf24;--gr:#34d399;--or:#f97316;--pu:#c084fc;
+  --mf:'DM Mono','Fira Code',monospace;
+  --bf:'Bai Jamjuree','Helvetica Neue',Arial,sans-serif;
+  --hf:'Univia Pro','Trebuchet MS','Arial Black',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font-family:var(--bf);font-size:15px;line-height:1.8;overflow-x:hidden}
+#prog{position:fixed;top:0;left:0;height:3px;z-index:9999;width:0%;
+  background:linear-gradient(90deg,var(--c0),var(--c1),var(--c2),var(--c3),var(--c4),var(--c5));
+  box-shadow:0 0 18px rgba(255,255,255,.15);transition:width .06s}
+/* ── BACKGROUND LAYERS ── */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+#grid-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+#geo-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+.orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:.055;pointer-events:none;will-change:transform}
+.orb-a{width:900px;height:900px;background:radial-gradient(circle,rgba(200,25,15,.55),transparent 65%);top:-20%;left:-22%;filter:blur(90px)}
+.orb-b{width:700px;height:700px;background:radial-gradient(circle,rgba(180,60,0,.4),transparent 65%);top:35%;right:-18%;filter:blur(100px)}
+.orb-c{width:600px;height:600px;background:radial-gradient(circle,rgba(160,10,10,.45),transparent 65%);bottom:0%;left:25%;filter:blur(85px)}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(7,4,15,.8);border-bottom:1px solid var(--bd);backdrop-filter:blur(28px);transition:all .35s}
+nav.scrolled{background:rgba(7,4,15,.97);box-shadow:0 4px 40px rgba(168,85,247,.06)}
+.nav-in{display:flex;align-items:center;max-width:1320px;margin:0 auto;padding:0 28px;height:54px;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav-in::-webkit-scrollbar{display:none}
+.nav-logo{font-family:var(--hf);font-weight:800;font-size:15px;color:var(--tx);white-space:nowrap;margin-right:16px;flex-shrink:0;display:flex;align-items:center;gap:10px}
+.logo-icon{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;background:linear-gradient(135deg,var(--c4),var(--c3));box-shadow:0 0 12px rgba(168,85,247,.4)}
+.nl{font-size:11px;font-family:var(--mf);color:var(--dim);text-decoration:none;white-space:nowrap;padding:4px 9px;border-radius:5px;flex-shrink:0;transition:color .2s,background .2s;letter-spacing:.03em}
+.nl:hover{color:var(--pu);background:rgba(168,85,247,.07)}
+.sep{width:1px;height:16px;background:var(--bd2);flex-shrink:0;margin:0 4px}
+.w{max-width:1320px;margin:0 auto;padding:0 28px;position:relative;z-index:1}
+
+/* ANIMATIONS */
+.rv{opacity:0;transform:translateY(36px);transition:opacity .8s cubic-bezier(.25,.46,.45,.94),transform .8s cubic-bezier(.25,.46,.45,.94)}
+.rv.on{opacity:1;transform:translateY(0)}
+.rvl{opacity:0;transform:translateX(-40px);transition:opacity .75s,transform .75s}
+.rvl.on{opacity:1;transform:translateX(0)}
+.rvr{opacity:0;transform:translateX(40px);transition:opacity .75s,transform .75s}
+.rvr.on{opacity:1;transform:translateX(0)}
+.d1{transition-delay:.07s!important}.d2{transition-delay:.14s!important}.d3{transition-delay:.22s!important}
+.d4{transition-delay:.30s!important}.d5{transition-delay:.40s!important}.d6{transition-delay:.52s!important}
+
+@keyframes grad-shift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes float-y{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes pulse-r{0%{box-shadow:0 0 0 0 rgba(168,85,247,.5)}70%{box-shadow:0 0 0 10px rgba(168,85,247,0)}100%{box-shadow:0 0 0 0 rgba(168,85,247,0)}}
+@keyframes spin-slow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes fade-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes line-draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+.h-grad{background:linear-gradient(135deg,var(--pu) 0%,var(--cy) 35%,var(--gr) 65%,var(--pu) 100%);background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:grad-shift 7s ease infinite}
+.h-grad2{background:linear-gradient(135deg,var(--c1) 0%,var(--c0) 40%,var(--c5) 70%,var(--c1) 100%);background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:grad-shift 6s ease infinite}
+.h-grad3{background:linear-gradient(135deg,var(--c2) 0%,var(--c3) 50%,var(--c4) 100%);background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:grad-shift 8s ease infinite}
+
+section{padding:80px 0;border-bottom:1px solid var(--bd);position:relative}
+h1{font-family:var(--hf);font-size:clamp(36px,5.5vw,70px);font-weight:800;line-height:1.02;letter-spacing:-2px;margin-bottom:22px}
+h2{font-family:var(--hf);font-size:28px;font-weight:800;margin-bottom:10px;letter-spacing:-.5px;color:var(--tx)}
+h3{font-family:var(--hf);font-size:17px;font-weight:800;color:var(--tx)}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;border-radius:100px;padding:6px 16px;margin-bottom:28px;font-size:11px;font-family:var(--mf);letter-spacing:.13em;text-transform:uppercase;background:rgba(168,85,247,.07);border:1px solid rgba(168,85,247,.2);color:var(--pu);animation:fade-up .9s ease both}
+.ep{width:7px;height:7px;border-radius:50%;background:var(--pu);animation:pulse-r 2.5s ease-in-out infinite}
+.sec-ey{font-size:11px;font-family:var(--mf);color:var(--c,var(--pu));letter-spacing:.14em;text-transform:uppercase;margin-bottom:11px;display:flex;align-items:center;gap:9px}
+.sec-ey::before{content:'';width:22px;height:1.5px;background:var(--c,var(--pu));display:block}
+.sec-sub{color:var(--mu);max-width:720px;margin-bottom:40px;font-size:15.5px;line-height:1.88}
+p{color:var(--mu);line-height:1.85}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;padding:110px 0 80px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 55% 50% at 70% 48%,rgba(168,85,247,.06),transparent 65%),radial-gradient(ellipse 40% 35% at 15% 75%,rgba(59,130,246,.05),transparent 55%);pointer-events:none}
+.hero-inner{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+@media(max-width:800px){.hero-inner{grid-template-columns:1fr}.hero-vis{display:none!important}}
+.hero-content{position:relative;z-index:2}
+h1 .line1{display:block;color:var(--tx);animation:fade-up .9s .05s ease both}
+h1 .line2{display:block;animation:fade-up .9s .12s ease both}
+h1 .hl{position:relative;display:inline-block}
+h1 .hl::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--c4),var(--c3),var(--c2));border-radius:2px;transform-origin:left;animation:line-draw 1s .8s ease both}
+.hero-sub{font-size:16px;color:var(--mu);line-height:1.88;margin-bottom:42px;animation:fade-up .9s .22s ease both}
+.hero-sub strong{color:var(--tx)}
+.hero-stats{display:flex;flex-wrap:wrap;gap:12px;animation:fade-up .9s .32s ease both}
+.hstat{background:var(--s2);border:1px solid var(--bd);border-radius:13px;padding:14px 20px;border-top:2px solid var(--c,var(--pu));transition:transform .25s,box-shadow .25s;cursor:default}
+.hstat:hover{transform:translateY(-4px);box-shadow:0 14px 35px rgba(0,0,0,.5)}
+.hstat-v{font-family:var(--hf);font-size:24px;font-weight:800;color:var(--c,var(--pu));line-height:1}
+.hstat-l{font-size:11px;color:var(--mu);margin-top:4px;font-family:var(--mf)}
+
+/* ARCH SVG */
+.hero-vis{position:relative;z-index:2;animation:float-y 10s ease-in-out infinite}
+.arch-svg-wrap{width:100%;max-width:500px;margin:0 auto}
+
+/* LAYER CARDS */
+.layers{display:flex;flex-direction:column;gap:3px;margin-top:40px}
+.layer{background:var(--s1);border:1px solid var(--bd);border-radius:14px;overflow:hidden;transition:all .3s}
+.layer:hover{border-color:var(--lc,var(--pu));box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.layer-head{display:flex;align-items:center;gap:14px;padding:16px 22px;cursor:pointer;user-select:none}
+.layer-num{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--mf);font-size:11px;font-weight:800;color:var(--lc,var(--pu));background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);flex-shrink:0}
+.layer-title{font-family:var(--hf);font-size:14px;font-weight:800;color:var(--tx);flex:1}
+.layer-badge{font-size:9.5px;font-family:var(--mf);padding:3px 9px;border-radius:5px;border:1px solid;letter-spacing:.07em}
+.lb-active{background:rgba(52,211,153,.07);color:var(--gr);border-color:rgba(52,211,153,.22)}
+.lb-planned{background:rgba(168,85,247,.07);color:var(--pu);border-color:rgba(168,85,247,.22)}
+.lb-phase{font-size:9.5px;font-family:var(--mf);padding:3px 9px;border-radius:5px;border:1px solid}
+.layer-arrow{font-size:11px;color:var(--dim);transition:transform .3s;flex-shrink:0}
+.layer.open .layer-arrow{transform:rotate(180deg)}
+.layer-body{max-height:0;overflow:hidden;transition:max-height .45s cubic-bezier(.4,0,.2,1)}
+.layer.open .layer-body{max-height:2000px}
+.layer-content{padding:0 22px 22px}
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.svc{background:rgba(255,255,255,.02);border:1px solid var(--bd);border-radius:10px;padding:13px 16px;border-left:3px solid var(--lc,var(--pu));transition:background .2s,border-color .2s}
+.svc:hover{background:rgba(168,85,247,.04);border-color:rgba(168,85,247,.25)}
+.svc-name{font-family:var(--hf);font-size:13px;font-weight:800;color:var(--tx);margin-bottom:4px;display:flex;align-items:center;gap:8px;-webkit-font-smoothing:antialiased}
+.svc-desc{font-size:12px;color:var(--mu);line-height:1.6}
+.svc-tag{font-size:9px;font-family:var(--mf);padding:2px 7px;border-radius:4px;flex-shrink:0}
+.st-active{background:rgba(52,211,153,.08);color:var(--gr);border:1px solid rgba(52,211,153,.2)}
+.st-new{background:rgba(168,85,247,.08);color:var(--pu);border:1px solid rgba(168,85,247,.2)}
+.st-opt{background:rgba(251,191,36,.07);color:var(--yw);border:1px solid rgba(251,191,36,.2)}
+
+/* PHASE TIMELINE */
+.phase-list{display:flex;flex-direction:column;gap:0}
+.phase-item{display:grid;grid-template-columns:56px 1fr;gap:0;position:relative}
+.phase-item:not(:last-child) .pi-line{position:absolute;left:27px;top:56px;bottom:-2px;width:2px;background:linear-gradient(to bottom,var(--pc,var(--pu)),transparent);opacity:.3}
+.pi-left{display:flex;flex-direction:column;align-items:center;gap:0;padding-top:12px}
+.pi-dot{width:32px;height:32px;border-radius:50%;background:var(--s2);border:2px solid var(--bd2);display:flex;align-items:center;justify-content:center;font-family:var(--mf);font-size:11px;font-weight:800;color:var(--pc,var(--pu));flex-shrink:0;z-index:1;transition:all .3s}
+.phase-item:hover .pi-dot{border-color:var(--pc,var(--pu));box-shadow:0 0 0 5px rgba(168,85,247,.07)}
+.pi-right{padding:12px 0 28px 18px}
+.pi-phase{font-size:10px;font-family:var(--mf);color:var(--pc,var(--pu));letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.pi-t{font-family:var(--hf);font-size:16px;font-weight:800;color:var(--tx);margin-bottom:8px;-webkit-font-smoothing:antialiased}
+.pi-d{font-size:13.5px;color:var(--mu);line-height:1.75;margin-bottom:12px}
+.pi-tags{display:flex;flex-wrap:wrap;gap:6px}
+.pi-tag{font-size:10px;font-family:var(--mf);padding:3px 9px;border-radius:5px;border:1px solid var(--bd2);color:var(--mu)}
+
+/* CODE BLOCKS */
+.cb{background:#05030a;border:1px solid var(--bd);border-radius:12px;overflow:hidden;margin:10px 0}
+.cb-h{display:flex;align-items:center;justify-content:space-between;padding:9px 15px;background:rgba(255,255,255,.015);border-bottom:1px solid var(--bd);gap:10px}
+.cb-t{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-family:var(--mf)}
+.cb-dots{display:flex;gap:5px}
+.dot{width:10px;height:10px;border-radius:50%}
+.cb-lang{font-size:10px;font-family:var(--mf);padding:2px 8px;border-radius:4px;background:rgba(168,85,247,.08);color:var(--pu);border:1px solid rgba(168,85,247,.2)}
+.cb-b{padding:14px 16px;overflow-x:auto}
+.cl{display:block;font-family:var(--mf);font-size:12px;line-height:1.95;white-space:pre;color:#7c5bbf}
+.cl.hl-l{background:rgba(168,85,247,.06);border-left:2.5px solid var(--pu);margin:0 -16px;padding:0 16px 0 13px}
+.cm{color:#2d1a50}.cmd{color:var(--pu)}.val{color:var(--cy)}.ky{color:#93c5fd}.st{color:var(--yw)}.ev{color:var(--gr)}
+
+/* NOTES */
+.note{border-radius:10px;padding:13px 17px;margin:12px 0;font-size:13.5px;line-height:1.75;border:1px solid;border-left-width:3px;color:var(--tx)}
+.note-p{background:rgba(168,85,247,.04);border-color:rgba(168,85,247,.13);border-left-color:var(--pu)}.note-p strong{color:var(--pu)}
+.note-g{background:rgba(52,211,153,.04);border-color:rgba(52,211,153,.12);border-left-color:var(--gr)}.note-g strong{color:var(--gr)}
+.note-w{background:rgba(251,191,36,.03);border-color:rgba(251,191,36,.12);border-left-color:var(--yw)}.note-w strong{color:var(--yw)}
+.note-r{background:rgba(239,68,68,.04);border-color:rgba(239,68,68,.12);border-left-color:#ef4444}.note-r strong{color:#ef4444}
+.note-b{background:rgba(59,130,246,.04);border-color:rgba(59,130,246,.12);border-left-color:var(--c3)}.note-b strong{color:var(--c3)}
+
+/* TABLE */
+.cw{overflow-x:auto;border-radius:12px;border:1px solid var(--bd)}
+.ct{width:100%;border-collapse:collapse;font-size:13px}
+.ct th{font-size:10px;font-weight:800;padding:12px 16px;text-align:left;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);background:rgba(255,255,255,.02);border-bottom:1px solid var(--bd);white-space:nowrap}
+.ct td{padding:10px 16px;border-bottom:1px solid rgba(26,15,46,.6);vertical-align:middle;color:var(--tx)}
+.ct tbody tr:hover td{background:rgba(168,85,247,.03)}
+.ct tr:last-child td{border-bottom:none}
+.ct td:first-child{font-weight:700;color:var(--pu);white-space:nowrap}
+.y{color:var(--gr)}.n{color:#ef4444}.m{color:var(--yw)}
+
+/* GRID CARDS */
+.gc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.gc{background:var(--s1);border:1px solid var(--bd);border-radius:16px;padding:22px;position:relative;overflow:hidden;transition:transform .3s,box-shadow .3s,border-color .3s}
+.gc::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,var(--gca,rgba(168,85,247,.06)),transparent 55%);opacity:0;transition:opacity .4s;pointer-events:none}
+.gc:hover{transform:translateY(-6px);box-shadow:0 20px 50px rgba(0,0,0,.5);border-color:var(--gcc,var(--pu))}
+.gc:hover::after{opacity:1}
+.gc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.gc-icon{font-size:28px;line-height:1;filter:drop-shadow(0 0 12px var(--gcf,rgba(168,85,247,.5)))}
+.gc-badge{font-size:9px;font-family:var(--mf);padding:3px 8px;border-radius:5px;border:1px solid;letter-spacing:.07em}
+.gc-t{font-family:var(--hf);font-size:15px;font-weight:800;color:var(--tx);margin-bottom:7px;-webkit-font-smoothing:antialiased}
+.gc-d{font-size:12.5px;color:var(--mu);line-height:1.75}
+
+/* ARCH DIAGRAM */
+.arch-wrap{background:#04020a;border:1px solid var(--bd);border-radius:16px;padding:30px;overflow-x:auto}
+.arch-row{display:flex;align-items:stretch;gap:0;margin-bottom:2px;position:relative}
+.arch-block{flex:1;border:1px solid var(--bd2);border-radius:10px;padding:12px 14px;min-width:120px;position:relative;transition:border-color .25s}
+.arch-block:hover{border-color:var(--abc,var(--pu));z-index:2}
+.ab-label{font-size:9px;font-family:var(--mf);letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin-bottom:4px}
+.ab-name{font-family:var(--hf);font-size:12px;font-weight:800;color:var(--tx);-webkit-font-smoothing:antialiased}
+.ab-sub{font-size:10.5px;color:var(--dim);margin-top:2px;font-family:var(--mf)}
+.ab-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px}
+.arch-arrow{display:flex;align-items:center;justify-content:center;padding:0 8px;color:var(--dim);font-size:14px;flex-shrink:0}
+.arch-sep{height:24px;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:20px}
+
+/* TAGS */
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:28px}
+.tag{font-size:11px;font-family:var(--mf);padding:4px 12px;border-radius:100px;border:1px solid var(--bd);color:var(--mu);transition:all .2s;cursor:default}
+.tag:hover,.tag.on{border-color:var(--pu);color:var(--pu);background:rgba(168,85,247,.05)}
+
+/* FOOTER */
+footer{padding:50px 0;text-align:center;border-top:1px solid var(--bd)}
+.fl-logo{font-family:var(--hf);font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}
+.fl-hl{background:linear-gradient(90deg,var(--c4),var(--c3),var(--c2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.scroll-hint{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--dim);font-size:9.5px;font-family:var(--mf);letter-spacing:.14em;text-transform:uppercase;animation:fade-up 1.2s 1.4s ease both;opacity:0}
+.scroll-hint.on{opacity:1}
+.smouse{width:18px;height:30px;border:1.5px solid var(--bd2);border-radius:10px;position:relative}
+.swheel{width:3px;height:6px;background:var(--pu);border-radius:2px;position:absolute;top:5px;left:50%;transform:translateX(-50%);animation:sw 1.8s ease-in-out infinite}
+@keyframes sw{0%{opacity:1;transform:translateX(-50%) translateY(0)}100%{opacity:0;transform:translateX(-50%) translateY(13px)}}
+code{font-family:var(--mf);font-size:12px;background:rgba(168,85,247,.07);border:1px solid rgba(168,85,247,.18);color:var(--pu);padding:2px 7px;border-radius:5px}
+@media(max-width:700px){.svc-grid{grid-template-columns:1fr}.gc-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<canvas id="bg-canvas"></canvas>
+<canvas id="grid-canvas"></canvas>
+<canvas id="geo-canvas"></canvas>
+
+<div style="position:fixed;inset:0;z-index:0;pointer-events:none">
+  <div class="orb orb-a" id="orb-a"></div>
+  <div class="orb orb-b" id="orb-b"></div>
+  <div class="orb orb-c" id="orb-c"></div>
+</div>
+
+<nav id="nav">
+  <div class="nav-in">
+    <div class="nav-logo"><div class="logo-icon">🏠</div>Homelab Stack</div>
+    <div class="sep"></div>
+    <a href="#osi" class="nl">OSI-Modell</a>
+    <a href="#architektur" class="nl">Architektur</a>
+    <a href="#foundation" class="nl">Foundation</a>
+    <a href="#phase1" class="nl">Phase 1</a>
+    <a href="#phase2" class="nl">Phase 2</a>
+    <a href="#phase3" class="nl">Phase 3</a>
+    <a href="#ai" class="nl">AI Stack</a>
+    <div class="sep"></div>
+    <a href="#reihenfolge" class="nl">Install-Order</a>
+    <a href="#redundanz" class="nl">Was ist doppelt?</a>
+    <a href="#missing" class="nl">Was noch fehlt</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="w">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="eyebrow"><div class="ep"></div>Master Overview 2025 / 2026</div>
+        <h1>
+          <span class="line1">Dein komplettes</span>
+          <span class="line2"><span class="hl"><span class="h-grad">Homelab</span></span></span>
+          <span class="line1" style="font-size:clamp(20px,3vw,36px);color:var(--mu);animation:fade-up .9s .2s ease both">— Architektur · Services · Install-Order</span>
+        </h1>
+        <p class="hero-sub">
+          <strong>35+ Services</strong> — von OPNsense bis AI Stack. Foundation bereits aktiv,
+          alle weiteren Phasen geplant. Inklusive Installationsreihenfolge, was doppelt ist
+          und was noch fehlt.
+        </p>
+        <div class="hero-stats">
+          <div class="hstat" style="--c:var(--gr)"><div class="hstat-v">15</div><div class="hstat-l">Bereits aktiv ✅</div></div>
+          <div class="hstat" style="--c:var(--pu)"><div class="hstat-v">20+</div><div class="hstat-l">Geplant 📦</div></div>
+          <div class="hstat" style="--c:var(--c3)"><div class="hstat-v">5</div><div class="hstat-l">Phasen</div></div>
+          <div class="hstat" style="--c:var(--yw)"><div class="hstat-v">AI</div><div class="hstat-l">Stack inklusive</div></div>
+        </div>
+      </div>
+
+      <!-- SVG Architecture Preview -->
+      <div class="hero-vis">
+        <div class="arch-svg-wrap">
+          <svg viewBox="0 0 460 580" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+            <defs>
+              <linearGradient id="bg-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f0a1e"/><stop offset="100%" stop-color="#07040f"/></linearGradient>
+              <filter id="glow-f"><feGaussianBlur stdDeviation="6"/></filter>
+              <filter id="glow-sm"><feGaussianBlur stdDeviation="3"/></filter>
+            </defs>
+            <rect width="460" height="580" rx="20" fill="url(#bg-g)" stroke="#2a1850" stroke-width="1.5"/>
+
+            <!-- Internet -->
+            <rect x="150" y="18" width="160" height="36" rx="8" fill="#1a0f2e" stroke="#3d2468" stroke-width="1"/>
+            <text x="230" y="41" text-anchor="middle" font-family="DM Mono,monospace" font-size="12" fill="#8a6fc4">INTERNET / WAN</text>
+            <!-- arrow down -->
+            <line x1="230" y1="54" x2="230" y2="72" stroke="#3d2468" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <polygon points="230,76 225,68 235,68" fill="#3d2468"/>
+
+            <!-- OPNsense -->
+            <g filter="url(#glow-sm)"><rect x="100" y="76" width="260" height="42" rx="10" fill="#e2231a" opacity=".08"/></g>
+            <rect x="100" y="76" width="260" height="42" rx="10" fill="#0f0a1e" stroke="#e2231a" stroke-width="1.5"/>
+            <text x="185" y="94" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#f05550">LAYER 0</text>
+            <text x="230" y="108" text-anchor="middle" font-family="Univia Pro,Trebuchet MS,sans-serif" font-size="13" font-weight="800" fill="#e8d8ff">OPNsense Firewall</text>
+
+            <line x1="230" y1="118" x2="230" y2="134" stroke="#3d2468" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+            <!-- Tunneling row -->
+            <rect x="20" y="134" width="120" height="38" rx="9" fill="#0f0a1e" stroke="#2a1850" stroke-width="1"/>
+            <text x="80" y="148" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#8a6fc4">Cloudflare</text>
+            <text x="80" y="162" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#4a2e7a">Tunnel</text>
+            <rect x="170" y="134" width="120" height="38" rx="9" fill="#0f0a1e" stroke="#2a1850" stroke-width="1"/>
+            <text x="230" y="148" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#8a6fc4">Pangolin</text>
+            <text x="230" y="162" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#4a2e7a">Self-Hosted</text>
+            <rect x="320" y="134" width="120" height="38" rx="9" fill="#0f0a1e" stroke="#2a1850" stroke-width="1"/>
+            <text x="380" y="148" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#8a6fc4">Tailscale</text>
+            <text x="380" y="162" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#4a2e7a">Mesh VPN</text>
+            <text x="10" y="149" font-family="DM Mono,monospace" font-size="9" fill="#3d2468">L1</text>
+
+            <line x1="230" y1="172" x2="230" y2="188" stroke="#3d2468" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+            <!-- NPM -->
+            <g filter="url(#glow-sm)"><rect x="90" y="188" width="280" height="38" rx="9" fill="#21c45d" opacity=".07"/></g>
+            <rect x="90" y="188" width="280" height="38" rx="9" fill="#0f0a1e" stroke="#21c45d" stroke-width="1.5"/>
+            <circle cx="108" cy="207" r="4" fill="#21c45d"><animate attributeName="opacity" values="1;.3;1" dur="2s" repeatCount="indefinite"/></circle>
+            <text x="230" y="212" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#4ade80">Nginx Proxy Manager · SSL · Routing</text>
+
+            <line x1="230" y1="226" x2="230" y2="242" stroke="#3d2468" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+            <!-- Authentik -->
+            <g filter="url(#glow-sm)"><rect x="110" y="242" width="240" height="38" rx="9" fill="#c084fc" opacity=".07"/></g>
+            <rect x="110" y="242" width="240" height="38" rx="9" fill="#0f0a1e" stroke="#c084fc" stroke-width="1.5"/>
+            <circle cx="128" cy="261" r="4" fill="#c084fc"><animate attributeName="opacity" values="1;.3;1" dur="2s" begin=".5s" repeatCount="indefinite"/></circle>
+            <text x="230" y="266" text-anchor="middle" font-family="DM Mono,monospace" font-size="10" fill="#c084fc">Authentik · SSO · OIDC · OAuth2</text>
+
+            <line x1="150" y1="280" x2="100" y2="296" stroke="#3d2468" stroke-width="1" stroke-dasharray="3 4"/>
+            <line x1="230" y1="280" x2="230" y2="296" stroke="#3d2468" stroke-width="1" stroke-dasharray="3 4"/>
+            <line x1="310" y1="280" x2="360" y2="296" stroke="#3d2468" stroke-width="1" stroke-dasharray="3 4"/>
+
+            <!-- Bottom 3: Proxmox, Docker, K8s -->
+            <rect x="14" y="296" width="130" height="60" rx="10" fill="#0f0a1e" stroke="#2a1850" stroke-width="1"/>
+            <text x="79" y="315" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#f97316">HYPERVISOR</text>
+            <text x="79" y="330" text-anchor="middle" font-family="Univia Pro,Trebuchet MS,sans-serif" font-size="12" font-weight="800" fill="#e8d8ff">Proxmox VE</text>
+            <text x="79" y="345" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#4a2e7a">VMs · LXC · Cluster</text>
+
+            <rect x="165" y="296" width="130" height="60" rx="10" fill="#0f0a1e" stroke="#2a1850" stroke-width="1"/>
+            <text x="230" y="315" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#3b82f6">CONTAINERS</text>
+            <text x="230" y="330" text-anchor="middle" font-family="Univia Pro,Trebuchet MS,sans-serif" font-size="12" font-weight="800" fill="#e8d8ff">Docker Hosts</text>
+            <text x="230" y="345" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#4a2e7a">Compose · Dockge</text>
+
+            <rect x="316" y="296" width="130" height="60" rx="10" fill="#0f0a1e" stroke="#2a1850" stroke-width="1"/>
+            <text x="381" y="315" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#326ce5">ORCHESTRATION</text>
+            <text x="381" y="330" text-anchor="middle" font-family="Univia Pro,Trebuchet MS,sans-serif" font-size="12" font-weight="800" fill="#e8d8ff">Kubernetes</text>
+            <text x="381" y="345" text-anchor="middle" font-family="DM Mono,monospace" font-size="8" fill="#4a2e7a">Lernumgebung</text>
+
+            <line x1="230" y1="356" x2="230" y2="368" stroke="#3d2468" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+            <!-- Storage -->
+            <rect x="60" y="368" width="340" height="44" rx="10" fill="#0f0a1e" stroke="#2a1850" stroke-width="1"/>
+            <text x="230" y="385" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#8a6fc4">STORAGE LAYER</text>
+            <text x="230" y="400" text-anchor="middle" font-family="Univia Pro,Trebuchet MS,sans-serif" font-size="12" font-weight="800" fill="#e8d8ff">TrueNAS · Proxmox ZFS · PBS Backup</text>
+
+            <!-- Services layer -->
+            <text x="20" y="440" font-family="DM Mono,monospace" font-size="9" fill="#3d2468">SERVICES ↓</text>
+            <rect x="14" y="448" width="80" height="28" rx="7" fill="#0f0a1e" stroke="#1a0f2e"/>
+            <text x="54" y="466" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#34d399">Immich</text>
+            <rect x="102" y="448" width="80" height="28" rx="7" fill="#0f0a1e" stroke="#1a0f2e"/>
+            <text x="142" y="466" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#34d399">Matrix</text>
+            <rect x="190" y="448" width="80" height="28" rx="7" fill="#0f0a1e" stroke="#1a0f2e"/>
+            <text x="230" y="466" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#a855f7">Ollama</text>
+            <rect x="278" y="448" width="80" height="28" rx="7" fill="#0f0a1e" stroke="#1a0f2e"/>
+            <text x="318" y="466" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#a855f7">ComfyUI</text>
+            <rect x="366" y="448" width="80" height="28" rx="7" fill="#0f0a1e" stroke="#1a0f2e"/>
+            <text x="406" y="466" text-anchor="middle" font-family="DM Mono,monospace" font-size="9" fill="#fbbf24">n8n</text>
+
+            <!-- Ansible banner bottom -->
+            <rect x="14" y="492" width="432" height="30" rx="8" fill="#0f0a1e" stroke="#2a1850" stroke-width="1"/>
+            <text x="230" y="511" text-anchor="middle" font-family="DM Mono,monospace" font-size="9.5" fill="#4a2e7a">🤖  Ansible — Automatisiert alles oben</text>
+
+            <!-- Animated pulses on connections -->
+            <circle r="3" fill="#21c45d" opacity="0">
+              <animateMotion dur="2s" repeatCount="indefinite" path="M230,54 L230,76"/>
+              <animate attributeName="opacity" values="0;.8;0" dur="2s" repeatCount="indefinite"/>
+            </circle>
+            <circle r="3" fill="#c084fc" opacity="0">
+              <animateMotion dur="1.8s" begin=".6s" repeatCount="indefinite" path="M230,226 L230,242"/>
+              <animate attributeName="opacity" values="0;.8;0" dur="1.8s" begin=".6s" repeatCount="indefinite"/>
+            </circle>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint" id="scroll-h"><div class="smouse"><div class="swheel"></div></div>scroll</div>
+</header>
+<!-- TOOLTIP -->
+<div id="tt" style="position:fixed;z-index:9000;pointer-events:none;background:rgba(7,4,15,.97);border:1px solid #2a1850;border-radius:14px;width:340px;opacity:0;transform:translateY(8px) scale(.97);transition:opacity .2s,transform .2s;box-shadow:0 24px 60px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.03);backdrop-filter:blur(18px);overflow:hidden">
+  <div id="tt-bar" style="height:3px;width:100%"></div>
+  <div style="padding:14px 17px 10px;border-bottom:1px solid #1a0f2e">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+      <span id="tt-ico" style="font-size:24px;line-height:1"></span>
+      <div>
+        <div id="tt-nm" style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:15px;font-weight:900;color:#e2d5ff"></div>
+        <span id="tt-bg" style="font-size:9px;font-family:'DM Mono',monospace;letter-spacing:.07em;text-transform:uppercase;padding:2px 8px;border-radius:4px;border:1px solid;display:inline-block;margin-top:2px"></span>
+      </div>
+    </div>
+    <div id="tt-ds" style="font-size:12px;color:#8a6fc4;line-height:1.65"></div>
+  </div>
+  <div id="tt-bd" style="padding:10px 17px 14px;display:flex;flex-direction:column;gap:6px"></div>
+</div>
+
+<!-- INTERAKTIVES ARCHITEKTUR-DIAGRAM -->
+<section id="arch-interactive" style="padding:80px 0;border-bottom:1px solid #1a0f2e">
+  <div class="w">
+    <div class="sec-ey rv" style="--c:var(--c0)">Layer-Übersicht</div>
+    <h2 class="rv d1" style="margin-bottom:8px"><span class="h-grad" style="background:linear-gradient(135deg,#e2231a,#ff6b35,#f59e0b,#e2231a);background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:hgs 6s ease infinite">Architektur — interaktiv</span></h2>
+    <p class="sec-sub rv d2" style="margin-bottom:36px">Hover über jeden Block für Details zu Ports, Setup und Redundanz. Von Internet bis Ansible — alle Layer auf einen Blick.</p>
+
+    <div class="rv d2" style="background:rgba(11,7,24,.8);border:1px solid #2a1850;border-radius:20px;padding:28px 24px;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 60px rgba(226,35,26,.05),inset 0 1px 0 rgba(255,255,255,.03);backdrop-filter:blur(14px);max-width:900px;margin:0 auto">
+
+      <!-- Internet -->
+      <div data-node="internet" style="border-radius:9px;padding:9px 16px;cursor:pointer;border:1px solid #1a0f2e;background:rgba(7,4,15,.9);text-align:center;transition:all .22s;user-select:none" onmouseenter="showTT(event,'internet')" onmouseleave="hideTT()" onmousemove="posTT(event)">
+        <div style="font-size:9px;font-family:'DM Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:#3d2468">INTERNET / WAN</div>
+      </div>
+
+      <div style="display:flex;justify-content:center;height:18px;position:relative"><div style="position:absolute;left:50%;top:0;bottom:0;width:1.5px;background:linear-gradient(to bottom,#e2231a,transparent);opacity:.35;transform:translateX(-50%)"></div><div style="width:7px;height:7px;border-radius:50%;background:#e2231a;box-shadow:0 0 8px #e2231a;opacity:.7;position:relative;z-index:1;margin-top:5px;animation:cd 2.5s ease-in-out infinite"></div></div>
+
+      <!-- OPNsense -->
+      <div data-node="opnsense" class="an-block" style="border-radius:10px;padding:12px 18px;cursor:pointer;border:1.5px solid rgba(226,35,26,.45);background:rgba(226,35,26,.06);transition:all .22s;user-select:none" onmouseenter="showTT(event,'opnsense')" onmouseleave="hideTT()" onmousemove="posTT(event)">
+        <div style="font-size:8.5px;font-family:'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#e2231a;margin-bottom:3px">LAYER 0</div>
+        <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:15px;font-weight:900;color:#e2231a">OPNsense Firewall</div>
+        <div style="font-size:10.5px;font-family:'DM Mono',monospace;color:#8a6fc4;margin-top:2px">IDS/IPS · WireGuard VPN · DNS · DHCP · HA-ready</div>
+      </div>
+
+      <div style="display:flex;justify-content:center;height:18px;position:relative"><div style="position:absolute;left:50%;top:0;bottom:0;width:1.5px;background:linear-gradient(to bottom,#f59e0b,transparent);opacity:.35;transform:translateX(-50%)"></div><div style="width:7px;height:7px;border-radius:50%;background:#f59e0b;box-shadow:0 0 8px #f59e0b;opacity:.7;position:relative;z-index:1;margin-top:5px;animation:cd 2.5s .4s ease-in-out infinite"></div></div>
+
+      <!-- Tunneling row -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div data-node="cloudflare" class="an-block" style="border-radius:9px;padding:10px 12px;cursor:pointer;border:1px solid rgba(244,163,44,.3);background:rgba(244,163,44,.04);text-align:center;transition:all .22s;user-select:none" onmouseenter="showTT(event,'cloudflare')" onmouseleave="hideTT()" onmousemove="posTT(event)">
+          <div style="font-size:8px;font-family:'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#f59e0b">TUNNEL</div>
+          <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:13px;font-weight:900;color:#e2d5ff;margin-top:2px">Cloudflare</div>
+          <div style="font-size:9.5px;font-family:'DM Mono',monospace;color:#3d2468">Tunnel</div>
+        </div>
+        <div data-node="pangolin" class="an-block" style="border-radius:9px;padding:10px 12px;cursor:pointer;border:1px solid rgba(244,163,44,.3);background:rgba(244,163,44,.04);text-align:center;transition:all .22s;user-select:none" onmouseenter="showTT(event,'pangolin')" onmouseleave="hideTT()" onmousemove="posTT(event)">
+          <div style="font-size:8px;font-family:'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#f59e0b">TUNNEL</div>
+          <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:13px;font-weight:900;color:#e2d5ff;margin-top:2px">Pangolin</div>
+          <div style="font-size:9.5px;font-family:'DM Mono',monospace;color:#3d2468">Self-Hosted</div>
+        </div>
+        <div data-node="tailscale" class="an-block" style="border-radius:9px;padding:10px 12px;cursor:pointer;border:1px solid rgba(244,163,44,.3);background:rgba(244,163,44,.04);text-align:center;transition:all .22s;user-select:none" onmouseenter="showTT(event,'tailscale')" onmouseleave="hideTT()" onmousemove="posTT(event)">
+          <div style="font-size:8px;font-family:'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#f59e0b">MESH VPN</div>
+          <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:13px;font-weight:900;color:#e2d5ff;margin-top:2px">Tailscale</div>
+          <div style="font-size:9.5px;font-family:'DM Mono',monospace;color:#3d2468">Mesh VPN</div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:center;height:18px;position:relative"><div style="position:absolute;left:50%;top:0;bottom:0;width:1.5px;background:linear-gradient(to bottom,#c084fc,transparent);opacity:.35;transform:translateX(-50%)"></div><div style="width:7px;height:7px;border-radius:50%;background:#c084fc;box-shadow:0 0 8px #c084fc;opacity:.7;position:relative;z-index:1;margin-top:5px;animation:cd 2.5s .8s ease-in-out infinite"></div></div>
+
+      <!-- NPM -->
+      <div data-node="npm" class="an-block" style="border-radius:10px;padding:12px 18px;cursor:pointer;border:2px solid rgba(192,132,252,.4);background:rgba(192,132,252,.06);transition:all .22s;user-select:none" onmouseenter="showTT(event,'npm')" onmouseleave="hideTT()" onmousemove="posTT(event)">
+        <div style="font-size:8.5px;font-family:'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#22d3ee;margin-bottom:3px;display:flex;align-items:center;gap:6px"><span style="width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 6px #34d399;display:inline-block;animation:pulse-dot 2s infinite"></span>AKTIV</div>
+        <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:15px;font-weight:900;color:#e2d5ff">Nginx Proxy Manager · SSL · Routing</div>
+        <div style="font-size:10.5px;font-family:'DM Mono',monospace;color:#8a6fc4;margin-top:2px">Wildcard-Certs · Forward-Auth · Access-Lists · CrowdSec</div>
+      </div>
+
+      <div style="display:flex;justify-content:center;height:18px;position:relative"><div style="position:absolute;left:50%;top:0;bottom:0;width:1.5px;background:linear-gradient(to bottom,#c084fc,transparent);opacity:.35;transform:translateX(-50%)"></div><div style="width:7px;height:7px;border-radius:50%;background:#c084fc;box-shadow:0 0 8px #c084fc;opacity:.7;position:relative;z-index:1;margin-top:5px;animation:cd 2.5s 1.2s ease-in-out infinite"></div></div>
+
+      <!-- Authentik -->
+      <div data-node="authentik" class="an-block" style="border-radius:10px;padding:12px 18px;cursor:pointer;border:1px solid rgba(192,132,252,.35);background:rgba(192,132,252,.055);transition:all .22s;user-select:none" onmouseenter="showTT(event,'authentik')" onmouseleave="hideTT()" onmousemove="posTT(event)">
+        <div style="font-size:8.5px;font-family:'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#c084fc;margin-bottom:3px;display:flex;align-items:center;gap:6px"><span style="width:6px;height:6px;border-radius:50%;background:#c084fc;box-shadow:0 0 6px #c084fc;display:inline-block;animation:pulse-dot 2s .5s infinite"></span>SSO</div>
+        <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:15px;font-weight:900;color:#e2d5ff">Authentik · SSO · OIDC · OAuth2</div>
+        <div style="font-size:10.5px;font-family:'DM Mono',monospace;color:#8a6fc4;margin-top:2px">SAML · MFA · Forward-Auth für NPM · LDAP</div>
+      </div>
+
+      <div style="display:flex;justify-content:center;height:18px;position:relative"><div style="position:absolute;left:50%;top:0;bottom:0;width:1.5px;background:linear-gradient(to bottom,#f59e0b,transparent);opacity:.35;transform:translateX(-50%)"></div><div style="width:7px;height:7px;border-radius:50%;background:#f59e0b;box-shadow:0 0 8px #f59e0b;opacity:.7;position:relative;z-index:1;margin-top:5px;animation:cd 2.5s 1.6s ease-in-out infinite"></div></div>
+
+      <!-- Hypervisor row -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div data-node="proxmox" class="an-block" style="border-radius:9px;padding:11px 14px;cursor:pointer;border:1px solid rgba(249,115,22,.3);background:rgba(249,115,22,.05);transition:all .22s;user-select:none" onmouseenter="showTT(event,'proxmox')" onmouseleave="hideTT()" onmousemove="posTT(event)">
+          <div style="font-size:8px;font-family:'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#f97316">HYPERVISOR</div>
+          <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:13px;font-weight:900;color:#e2d5ff;margin-top:2px">Proxmox VE</div>
+          <div style="font-size:9.5px;font-family:'DM Mono',monospace;color:#3d2468">VMs · LXC · Cluster</div>
+        </div>
+        <div data-node="docker" class="an-block" style="border-radius:9px;padding:11px 14px;cursor:pointer;border:1px solid rgba(59,130,246,.28);background:rgba(59,130,246,.04);transition:all .22s;user-select:none" onmouseenter="showTT(event,'docker')" onmouseleave="hideTT()" onmousemove="posTT(event)">
+          <div style="font-size:8px;font-family:'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#3b82f6">CONTAINERS</div>
+          <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:13px;font-weight:900;color:#e2d5ff;margin-top:2px">Docker Hosts</div>
+          <div style="font-size:9.5px;font-family:'DM Mono',monospace;color:#3d2468">Compose · Dockge</div>
+        </div>
+        <div data-node="kubernetes" class="an-block" style="border-radius:9px;padding:11px 14px;cursor:pointer;border:1px solid rgba(99,102,241,.28);background:rgba(99,102,241,.04);transition:all .22s;user-select:none" onmouseenter="showTT(event,'kubernetes')" onmouseleave="hideTT()" onmousemove="posTT(event)">
+          <div style="font-size:8px;font-family:'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#326ce5">ORCHESTRATION</div>
+          <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:13px;font-weight:900;color:#e2d5ff;margin-top:2px">Kubernetes</div>
+          <div style="font-size:9.5px;font-family:'DM Mono',monospace;color:#3d2468">Lernumgebung</div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:center;height:18px;position:relative"><div style="position:absolute;left:50%;top:0;bottom:0;width:1.5px;background:linear-gradient(to bottom,#34d399,transparent);opacity:.35;transform:translateX(-50%)"></div><div style="width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399;opacity:.7;position:relative;z-index:1;margin-top:5px;animation:cd 2.5s 2s ease-in-out infinite"></div></div>
+
+      <!-- Storage -->
+      <div data-node="storage" class="an-block" style="border-radius:10px;padding:12px 18px;cursor:pointer;border:1px solid rgba(52,211,153,.25);background:rgba(52,211,153,.04);transition:all .22s;user-select:none" onmouseenter="showTT(event,'storage')" onmouseleave="hideTT()" onmousemove="posTT(event)">
+        <div style="font-size:8.5px;font-family:'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#34d399;margin-bottom:3px">STORAGE LAYER</div>
+        <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:15px;font-weight:900;color:#e2d5ff">TrueNAS · Proxmox ZFS · PBS Backup</div>
+        <div style="font-size:10.5px;font-family:'DM Mono',monospace;color:#8a6fc4;margin-top:2px">SMB · NFS · iSCSI · ZFS-Snapshots · 3-2-1 Backup</div>
+      </div>
+
+      <div style="display:flex;justify-content:center;height:18px;position:relative"><div style="position:absolute;left:50%;top:0;bottom:0;width:1.5px;background:linear-gradient(to bottom,#8a6fc4,transparent);opacity:.3;transform:translateX(-50%)"></div><div style="width:7px;height:7px;border-radius:50%;background:#8a6fc4;opacity:.6;position:relative;z-index:1;margin-top:5px;animation:cd 2.5s 2.4s ease-in-out infinite"></div></div>
+
+      <!-- Services row -->
+      <div>
+        <div style="font-size:8.5px;font-family:'DM Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:#3d2468;margin-bottom:7px">SERVICES ↓</div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">
+          <div data-node="immich" class="an-block" style="border-radius:8px;padding:8px 10px;cursor:pointer;border:1px solid #1a0f2e;background:rgba(255,255,255,.02);text-align:center;transition:all .22s;user-select:none" onmouseenter="showTT(event,'immich')" onmouseleave="hideTT()" onmousemove="posTT(event)"><div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:12px;font-weight:900;color:#8a6fc4">Immich</div></div>
+          <div data-node="matrix" class="an-block" style="border-radius:8px;padding:8px 10px;cursor:pointer;border:1px solid #1a0f2e;background:rgba(255,255,255,.02);text-align:center;transition:all .22s;user-select:none" onmouseenter="showTT(event,'matrix')" onmouseleave="hideTT()" onmousemove="posTT(event)"><div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:12px;font-weight:900;color:#8a6fc4">Matrix</div></div>
+          <div data-node="ollama" class="an-block" style="border-radius:8px;padding:8px 10px;cursor:pointer;border:1px solid #1a0f2e;background:rgba(255,255,255,.02);text-align:center;transition:all .22s;user-select:none" onmouseenter="showTT(event,'ollama')" onmouseleave="hideTT()" onmousemove="posTT(event)"><div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:12px;font-weight:900;color:#8a6fc4">Ollama</div></div>
+          <div data-node="comfyui" class="an-block" style="border-radius:8px;padding:8px 10px;cursor:pointer;border:1px solid #1a0f2e;background:rgba(255,255,255,.02);text-align:center;transition:all .22s;user-select:none" onmouseenter="showTT(event,'comfyui')" onmouseleave="hideTT()" onmousemove="posTT(event)"><div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:12px;font-weight:900;color:#8a6fc4">ComfyUI</div></div>
+          <div data-node="n8n" class="an-block" style="border-radius:8px;padding:8px 10px;cursor:pointer;border:1px solid #1a0f2e;background:rgba(255,255,255,.02);text-align:center;transition:all .22s;user-select:none" onmouseenter="showTT(event,'n8n')" onmouseleave="hideTT()" onmousemove="posTT(event)"><div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:12px;font-weight:900;color:#8a6fc4">n8n</div></div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:center;height:18px;position:relative"><div style="position:absolute;left:50%;top:0;bottom:0;width:1.5px;background:linear-gradient(to bottom,#f97316,transparent);opacity:.35;transform:translateX(-50%)"></div><div style="width:7px;height:7px;border-radius:50%;background:#f97316;box-shadow:0 0 8px #f97316;opacity:.7;position:relative;z-index:1;margin-top:5px;animation:cd 2.5s 2.8s ease-in-out infinite"></div></div>
+
+      <!-- Ansible -->
+      <div data-node="ansible" class="an-block" style="border-radius:10px;padding:12px 18px;cursor:pointer;border:1px solid rgba(249,115,22,.28);background:rgba(249,115,22,.05);display:flex;align-items:center;gap:12px;transition:all .22s;user-select:none" onmouseenter="showTT(event,'ansible')" onmouseleave="hideTT()" onmousemove="posTT(event)">
+        <div style="font-size:22px;flex-shrink:0">⚙️</div>
+        <div>
+          <div style="font-size:8.5px;font-family:'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#f97316;margin-bottom:2px">AUTOMATION</div>
+          <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:14px;font-weight:900;color:#e2d5ff">Ansible — Automatisiert alles oben</div>
+        </div>
+      </div>
+
+    </div>
+
+    <p style="text-align:center;font-size:10px;font-family:'DM Mono',monospace;color:#3d2468;margin-top:12px">↑ hover über jeden Block für Details</p>
+  </div>
+</section>
+
+<style>
+.an-block:hover{transform:translateY(-2px) scale(1.012);box-shadow:0 8px 28px rgba(0,0,0,.4)}
+@keyframes cd{0%,100%{opacity:.4;transform:translateY(-2px)}50%{opacity:.9;transform:translateY(2px)}}
+@keyframes pulse-dot{0%,100%{box-shadow:0 0 0 0 rgba(52,211,153,.5)}70%{box-shadow:0 0 0 6px rgba(52,211,153,0)}}
+@keyframes hgs{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+</style>
+
+<!-- OSI MODELL -->
+<section id="osi" style="padding:80px 0;border-bottom:1px solid #1a0f2e">
+<div class="w">
+  <div class="sec-ey rv" style="--c:var(--c0)">Netzwerk-Theorie</div>
+  <h2 class="rv d1" style="margin-bottom:8px">
+    <span class="h-grad" style="background:linear-gradient(135deg,#e2231a,#f97316,#fbbf24,#e2231a);background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:hgs 6s ease infinite">Homelab im OSI-Modell</span>
+  </h2>
+  <p class="sec-sub rv d2" style="margin-bottom:36px">Jeder Service hat seinen Platz im OSI-Stack. Klick auf einen Layer für Details — zeigt welche Homelab-Komponenten auf welcher Ebene arbeiten.</p>
+
+  <div class="rv d2" style="display:grid;grid-template-columns:1fr 1.6fr;gap:24px;align-items:start">
+
+    <!-- LEFT: OSI STACK -->
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <!-- Layer 7 -->
+      <div class="osi-layer" onclick="osiClick(7)" data-layer="7"
+        style="--lc:#c084fc;border-radius:10px;padding:13px 18px;border:1px solid rgba(192,132,252,.3);
+        background:rgba(192,132,252,.05);cursor:pointer;transition:all .25s;position:relative;overflow:hidden">
+        <div class="osi-inner">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:11px;font-weight:900;
+              color:#c084fc;background:rgba(192,132,252,.12);border:1px solid rgba(192,132,252,.3);
+              border-radius:6px;padding:4px 10px;white-space:nowrap;flex-shrink:0">L7</div>
+            <div>
+              <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:14px;font-weight:900;color:#e2d5ff">Application</div>
+              <div style="font-size:10px;font-family:'DM Mono',monospace;color:#4a2e7a;margin-top:1px">Immich · Matrix · Ollama · n8n · Vaultwarden · ...</div>
+            </div>
+          </div>
+          <div class="osi-tags" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:10px">
+            <span class="ot" style="background:rgba(192,132,252,.08);border-color:rgba(192,132,252,.2);color:#c084fc">Immich</span>
+            <span class="ot" style="background:rgba(192,132,252,.08);border-color:rgba(192,132,252,.2);color:#c084fc">Matrix</span>
+            <span class="ot" style="background:rgba(192,132,252,.08);border-color:rgba(192,132,252,.2);color:#c084fc">Ollama</span>
+            <span class="ot" style="background:rgba(192,132,252,.08);border-color:rgba(192,132,252,.2);color:#c084fc">n8n</span>
+            <span class="ot" style="background:rgba(192,132,252,.08);border-color:rgba(192,132,252,.2);color:#c084fc">Splunk</span>
+            <span class="ot" style="background:rgba(192,132,252,.08);border-color:rgba(192,132,252,.2);color:#c084fc">Paperless</span>
+            <span class="ot" style="background:rgba(192,132,252,.08);border-color:rgba(192,132,252,.2);color:#c084fc">Vaultwarden</span>
+            <span class="ot" style="background:rgba(192,132,252,.08);border-color:rgba(192,132,252,.2);color:#c084fc">CheckMK</span>
+          </div>
+        </div>
+      </div>
+      <!-- Layer 6 -->
+      <div class="osi-layer" onclick="osiClick(6)" data-layer="6"
+        style="--lc:#a855f7;border-radius:10px;padding:13px 18px;border:1px solid rgba(168,85,247,.28);
+        background:rgba(168,85,247,.045);cursor:pointer;transition:all .25s;position:relative;overflow:hidden">
+        <div class="osi-inner">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:11px;font-weight:900;
+              color:#a855f7;background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.3);
+              border-radius:6px;padding:4px 10px;white-space:nowrap;flex-shrink:0">L6</div>
+            <div>
+              <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:14px;font-weight:900;color:#e2d5ff">Presentation</div>
+              <div style="font-size:10px;font-family:'DM Mono',monospace;color:#4a2e7a;margin-top:1px">TLS · SSL · Verschlüsselung · Datenkompression</div>
+            </div>
+          </div>
+          <div class="osi-tags" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:10px">
+            <span class="ot" style="background:rgba(168,85,247,.08);border-color:rgba(168,85,247,.2);color:#a855f7">NPM SSL/TLS</span>
+            <span class="ot" style="background:rgba(168,85,247,.08);border-color:rgba(168,85,247,.2);color:#a855f7">Let's Encrypt</span>
+            <span class="ot" style="background:rgba(168,85,247,.08);border-color:rgba(168,85,247,.2);color:#a855f7">Wildcard Certs</span>
+            <span class="ot" style="background:rgba(168,85,247,.08);border-color:rgba(168,85,247,.2);color:#a855f7">E2E Matrix</span>
+            <span class="ot" style="background:rgba(168,85,247,.08);border-color:rgba(168,85,247,.2);color:#a855f7">Vaultwarden Enc.</span>
+          </div>
+        </div>
+      </div>
+      <!-- Layer 5 -->
+      <div class="osi-layer" onclick="osiClick(5)" data-layer="5"
+        style="--lc:#3b82f6;border-radius:10px;padding:13px 18px;border:1px solid rgba(59,130,246,.28);
+        background:rgba(59,130,246,.045);cursor:pointer;transition:all .25s;position:relative;overflow:hidden">
+        <div class="osi-inner">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:11px;font-weight:900;
+              color:#3b82f6;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);
+              border-radius:6px;padding:4px 10px;white-space:nowrap;flex-shrink:0">L5</div>
+            <div>
+              <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:14px;font-weight:900;color:#e2d5ff">Session</div>
+              <div style="font-size:10px;font-family:'DM Mono',monospace;color:#4a2e7a;margin-top:1px">VPN-Sessions · SSO-Sessions · Auth-Tokens</div>
+            </div>
+          </div>
+          <div class="osi-tags" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:10px">
+            <span class="ot" style="background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.2);color:#3b82f6">Tailscale Sessions</span>
+            <span class="ot" style="background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.2);color:#3b82f6">WireGuard Sessions</span>
+            <span class="ot" style="background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.2);color:#3b82f6">Authentik JWT</span>
+            <span class="ot" style="background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.2);color:#3b82f6">OIDC Tokens</span>
+          </div>
+        </div>
+      </div>
+      <!-- Layer 4 -->
+      <div class="osi-layer" onclick="osiClick(4)" data-layer="4"
+        style="--lc:#22d3ee;border-radius:10px;padding:13px 18px;border:1px solid rgba(34,211,238,.28);
+        background:rgba(34,211,238,.04);cursor:pointer;transition:all .25s;position:relative;overflow:hidden">
+        <div class="osi-inner">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:11px;font-weight:900;
+              color:#22d3ee;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);
+              border-radius:6px;padding:4px 10px;white-space:nowrap;flex-shrink:0">L4</div>
+            <div>
+              <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:14px;font-weight:900;color:#e2d5ff">Transport</div>
+              <div style="font-size:10px;font-family:'DM Mono',monospace;color:#4a2e7a;margin-top:1px">TCP/UDP-Filterung · Port-Management · Load Balancing</div>
+            </div>
+          </div>
+          <div class="osi-tags" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:10px">
+            <span class="ot" style="background:rgba(34,211,238,.08);border-color:rgba(34,211,238,.2);color:#22d3ee">OPNsense TCP/UDP</span>
+            <span class="ot" style="background:rgba(34,211,238,.08);border-color:rgba(34,211,238,.2);color:#22d3ee">HAProxy L4</span>
+            <span class="ot" style="background:rgba(34,211,238,.08);border-color:rgba(34,211,238,.2);color:#22d3ee">NPM Port-Rules</span>
+            <span class="ot" style="background:rgba(34,211,238,.08);border-color:rgba(34,211,238,.2);color:#22d3ee">CrowdSec TCP</span>
+          </div>
+        </div>
+      </div>
+      <!-- Layer 3 -->
+      <div class="osi-layer" onclick="osiClick(3)" data-layer="3"
+        style="--lc:#f97316;border-radius:10px;padding:13px 18px;border:1px solid rgba(249,115,22,.35);
+        background:rgba(249,115,22,.055);cursor:pointer;transition:all .25s;position:relative;overflow:hidden">
+        <div class="osi-inner">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:11px;font-weight:900;
+              color:#f97316;background:rgba(249,115,22,.14);border:1px solid rgba(249,115,22,.35);
+              border-radius:6px;padding:4px 10px;white-space:nowrap;flex-shrink:0">L3</div>
+            <div>
+              <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:14px;font-weight:900;color:#e2d5ff">Network</div>
+              <div style="font-size:10px;font-family:'DM Mono',monospace;color:#4a2e7a;margin-top:1px">IP-Routing · Firewall-Rules · DNS · Tunnel</div>
+            </div>
+          </div>
+          <div class="osi-tags" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:10px">
+            <span class="ot" style="background:rgba(249,115,22,.1);border-color:rgba(249,115,22,.3);color:#f97316">OPNsense Routing</span>
+            <span class="ot" style="background:rgba(249,115,22,.1);border-color:rgba(249,115,22,.3);color:#f97316">Unbound DNS</span>
+            <span class="ot" style="background:rgba(249,115,22,.1);border-color:rgba(249,115,22,.3);color:#f97316">AdGuard Home</span>
+            <span class="ot" style="background:rgba(249,115,22,.1);border-color:rgba(249,115,22,.3);color:#f97316">Cloudflare Tunnel</span>
+            <span class="ot" style="background:rgba(249,115,22,.1);border-color:rgba(249,115,22,.3);color:#f97316">Pangolin WG</span>
+            <span class="ot" style="background:rgba(249,115,22,.1);border-color:rgba(249,115,22,.3);color:#f97316">Tailscale IPs</span>
+            <span class="ot" style="background:rgba(249,115,22,.1);border-color:rgba(249,115,22,.3);color:#f97316">NAT/PAT</span>
+          </div>
+        </div>
+      </div>
+      <!-- Layer 2 -->
+      <div class="osi-layer" onclick="osiClick(2)" data-layer="2"
+        style="--lc:#f59e0b;border-radius:10px;padding:13px 18px;border:1px solid rgba(245,158,11,.32);
+        background:rgba(245,158,11,.05);cursor:pointer;transition:all .25s;position:relative;overflow:hidden">
+        <div class="osi-inner">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:11px;font-weight:900;
+              color:#f59e0b;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.32);
+              border-radius:6px;padding:4px 10px;white-space:nowrap;flex-shrink:0">L2</div>
+            <div>
+              <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:14px;font-weight:900;color:#e2d5ff">Data Link</div>
+              <div style="font-size:10px;font-family:'DM Mono',monospace;color:#4a2e7a;margin-top:1px">VLANs · MAC-Adressen · Switch-Segmentierung</div>
+            </div>
+          </div>
+          <div class="osi-tags" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:10px">
+            <span class="ot" style="background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.28);color:#f59e0b">OPNsense VLANs</span>
+            <span class="ot" style="background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.28);color:#f59e0b">Managed Switch</span>
+            <span class="ot" style="background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.28);color:#f59e0b">NetAlertX MACs</span>
+            <span class="ot" style="background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.28);color:#f59e0b">Proxmox Bridge</span>
+            <span class="ot" style="background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.28);color:#f59e0b">Docker Bridge-Net</span>
+          </div>
+        </div>
+      </div>
+      <!-- Layer 1 -->
+      <div class="osi-layer" onclick="osiClick(1)" data-layer="1"
+        style="--lc:#e2231a;border-radius:10px;padding:13px 18px;border:1.5px solid rgba(226,35,26,.45);
+        background:rgba(226,35,26,.06);cursor:pointer;transition:all .25s;position:relative;overflow:hidden">
+        <div class="osi-inner">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:11px;font-weight:900;
+              color:#e2231a;background:rgba(226,35,26,.15);border:1px solid rgba(226,35,26,.45);
+              border-radius:6px;padding:4px 10px;white-space:nowrap;flex-shrink:0">L1</div>
+            <div>
+              <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:14px;font-weight:900;color:#e2d5ff">Physical</div>
+              <div style="font-size:10px;font-family:'DM Mono',monospace;color:#4a2e7a;margin-top:1px">Hardware · Netzwerkkarten · Kabel · Switches</div>
+            </div>
+          </div>
+          <div class="osi-tags" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:10px">
+            <span class="ot" style="background:rgba(226,35,26,.1);border-color:rgba(226,35,26,.3);color:#e2231a">Server-NICs</span>
+            <span class="ot" style="background:rgba(226,35,26,.1);border-color:rgba(226,35,26,.3);color:#e2231a">10G Switches</span>
+            <span class="ot" style="background:rgba(226,35,26,.1);border-color:rgba(226,35,26,.3);color:#e2231a">SFP+ / DAC</span>
+            <span class="ot" style="background:rgba(226,35,26,.1);border-color:rgba(226,35,26,.3);color:#e2231a">HDD/SSD/NVMe</span>
+            <span class="ot" style="background:rgba(226,35,26,.1);border-color:rgba(226,35,26,.3);color:#e2231a">GPU für AI</span>
+            <span class="ot" style="background:rgba(226,35,26,.1);border-color:rgba(226,35,26,.3);color:#e2231a">PCIe-Passthrough</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: DETAIL PANEL -->
+    <div id="osi-detail" style="position:sticky;top:80px;background:rgba(11,7,24,.85);border:1px solid #2a1850;border-radius:16px;
+      backdrop-filter:blur(16px);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);
+      transition:all .35s cubic-bezier(.25,.46,.45,.94)">
+      <!-- Default state -->
+      <div id="osi-default" style="padding:36px 28px;text-align:center;opacity:.5">
+        <div style="font-size:48px;margin-bottom:14px">📡</div>
+        <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:16px;font-weight:900;color:#e2d5ff;margin-bottom:8px">Layer anklicken</div>
+        <div style="font-size:13px;font-family:'DM Mono',monospace;color:#4a2e7a">← Wähle einen OSI-Layer für Details</div>
+      </div>
+      <!-- Dynamic content -->
+      <div id="osi-content" style="display:none">
+        <div id="osi-top-bar" style="height:4px;width:100%"></div>
+        <div style="padding:22px 24px 24px">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+            <div id="osi-badge" style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:22px;font-weight:900;
+              border-radius:10px;padding:8px 16px;white-space:nowrap"></div>
+            <div>
+              <div id="osi-title" style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:22px;font-weight:900;color:#e2d5ff"></div>
+              <div id="osi-subtitle" style="font-size:11px;font-family:'DM Mono',monospace;color:#4a2e7a;margin-top:2px"></div>
+            </div>
+          </div>
+          <div id="osi-desc" style="font-size:13.5px;color:#8a6fc4;line-height:1.75;margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid #1a0f2e"></div>
+          <div id="osi-services-title" style="font-size:9px;font-family:'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#3d2468;margin-bottom:10px">HOMELAB SERVICES AUF DIESEM LAYER</div>
+          <div id="osi-services" style="display:flex;flex-direction:column;gap:8px"></div>
+          <div id="osi-tip-wrap" style="margin-top:16px;padding:12px 14px;background:rgba(226,35,26,.04);border:1px solid rgba(226,35,26,.12);border-left:3px solid var(--osi-c,#e2231a);border-radius:8px;display:none">
+            <div style="font-size:10px;font-family:'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--osi-c,#e2231a);margin-bottom:4px">💡 PRAXIS-TIPP</div>
+            <div id="osi-tip" style="font-size:12.5px;color:#8a6fc4;line-height:1.65"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+  .osi-layer:hover{transform:translateX(4px);border-color:var(--lc)!important;box-shadow:0 0 24px rgba(0,0,0,.3),-4px 0 0 var(--lc)}
+  .osi-layer.active{transform:translateX(6px);border-color:var(--lc)!important;box-shadow:0 0 30px rgba(0,0,0,.4),-4px 0 0 var(--lc);background:rgba(255,255,255,.03)!important}
+  .ot{font-size:9.5px;font-family:'DM Mono',monospace;padding:2px 8px;border-radius:4px;border:1px solid;display:inline-block}
+  </style>
+</div>
+</section>
+
+<script>
+const osiData = {
+  7: {
+    col:'#c084fc', label:'Layer 7', title:'Application',
+    subtitle:'HTTP · WebSocket · DNS · SMTP · API · gRPC',
+    desc:'Der Application Layer ist die Heimat aller Benutzer-Services. Alles was du über den Browser oder eine App erreichst — Immich, Matrix, Vaultwarden, Ollama — lebt hier. Dieser Layer definiert WAS kommuniziert wird, nicht WIE.',
+    services:[
+      {ico:'📸',name:'Immich',detail:'REST-API über HTTP/HTTPS · WebSocket für Echtzeit-Updates · gRPC für ML-Server'},
+      {ico:'💬',name:'Matrix + Element',detail:'Matrix Federation Protocol (HTTP) · WebSocket für Echtzeit-Nachrichten · E2E-Verschlüsselung auf App-Level'},
+      {ico:'🦙',name:'Ollama',detail:'OpenAI-kompatible REST-API auf :11434 · Streaming via Server-Sent Events'},
+      {ico:'⚡',name:'n8n',detail:'Webhook-Empfang (HTTP) · REST-APIs zu allen anderen Services · WebSocket für Live-Workflows'},
+      {ico:'🔔',name:'Gotify',detail:'REST-API für Push-Notifications · WebSocket-Stream für Echtzeit-Alerts'},
+      {ico:'📊',name:'Splunk / CheckMK',detail:'HTTP-Dashboards · REST-APIs · Syslog (UDP 514) für Log-Ingest'},
+    ],
+    tip:'n8n verbindet alle anderen L7-Services miteinander. Ein einziger n8n-Workflow kann Immich, Matrix, Gotify und Splunk gleichzeitig ansprechen — alles über deren HTTP-APIs.'
+  },
+  6: {
+    col:'#a855f7', label:'Layer 6', title:'Presentation',
+    subtitle:'TLS 1.3 · SSL · Verschlüsselung · Encoding · Kompression',
+    desc:'Der Presentation Layer kümmert sich darum WIE Daten dargestellt werden — Verschlüsselung, Kompression, Encoding. In deinem Homelab ist das hauptsächlich TLS/SSL durch NPM, aber auch E2E-Verschlüsselung in Matrix und die Datenverschlüsselung in Vaultwarden.',
+    services:[
+      {ico:'🔀',name:'Nginx Proxy Manager',detail:'TLS 1.2/1.3 Terminierung · Let\'s Encrypt Zertifikate · Wildcard-Certs via DNS-Challenge · HSTS, OCSP-Stapling'},
+      {ico:'🔐',name:'Vaultwarden',detail:'AES-256 Datenverschlüsselung · RSA-2048 Key Exchange · Zero-Knowledge Architektur'},
+      {ico:'💬',name:'Matrix E2E',detail:'MegOLM Session-Encryption · Curve25519 Key Exchange · Double-Ratchet Algorithmus'},
+      {ico:'💾',name:'Proxmox Backup Server',detail:'AES-256-GCM Chunk-Verschlüsselung · Deduplizierung · zstd-Kompression'},
+    ],
+    tip:'NPM übernimmt TLS-Terminierung für alle Services — die Services selbst sprechen unverschlüsselt intern (HTTP). Das ist der "SSL Offloading" Ansatz. Nur Vaultwarden und Matrix verschlüsseln zusätzlich auf Application-Level.'
+  },
+  5: {
+    col:'#3b82f6', label:'Layer 5', title:'Session',
+    subtitle:'VPN-Sessions · SSO-Sessions · OAuth-Flows · Auth-Tokens',
+    desc:'Der Session Layer verwaltet Verbindungs-Sessions — wer ist gerade eingeloggt, wie lange, und über welchen Kanal. In deinem Homelab ist das vor allem Authentik (SSO-Sessions, JWT-Tokens, OAuth-Flows) und alle VPN-Sessions (WireGuard, Tailscale).',
+    services:[
+      {ico:'🔑',name:'Authentik',detail:'OAuth2 Authorization Code Flow · OIDC ID-Tokens (JWT) · Session-Duration Policies · Refresh-Token Rotation'},
+      {ico:'🔒',name:'Tailscale',detail:'WireGuard Handshake alle 3 Minuten · DERP-Relay für NAT-Traversal · Persistente Sessions über Reboots'},
+      {ico:'🦎',name:'Pangolin / WireGuard',detail:'WireGuard Session-Keys (alle 3min neu) · UDP-basiertes Session-Management · Keine klassischen Handshakes'},
+      {ico:'🔀',name:'NPM Forward-Auth',detail:'Authentik-Session-Cookie wird bei jeder Anfrage geprüft · Session-Store in Redis'},
+    ],
+    tip:'Authentik ist dein zentraler Session-Manager. Ein Login → JWT-Token → alle Services vertrauen dem Token. Ohne Authentik würde jeder Service eigene Sessions verwalten — mit 20+ Services ein Alptraum.'
+  },
+  4: {
+    col:'#22d3ee', label:'Layer 4', title:'Transport',
+    subtitle:'TCP/UDP · Port-Verwaltung · Verbindungsaufbau · Flusssteuerung',
+    desc:'Der Transport Layer ist der "Postbote" — er sorgt dafür dass Pakete vollständig und in der richtigen Reihenfolge ankommen (TCP) oder schnell übertragen werden (UDP). OPNsense filtert hier nach Ports und Protokollen.',
+    services:[
+      {ico:'🛡️',name:'OPNsense Firewall-Rules',detail:'TCP/UDP Port-Filterung · Stateful Packet Inspection (SPI) · Connection Tracking · Source NAT / Destination NAT'},
+      {ico:'🛡️',name:'OPNsense HAProxy',detail:'TCP-Level Load Balancing · Health Checks · Sticky Sessions · L4 vs L7 Balancing'},
+      {ico:'🔀',name:'NPM',detail:'Port :80 → :443 Redirect (TCP) · WebSocket Upgrade (TCP Long-Poll) · Timeouts konfigurierbar'},
+      {ico:'🛡️',name:'CrowdSec',detail:'TCP-Connection-Tracking · Rate-Limiting auf Port-Ebene · IP-Blocking bevor TCP-Handshake abgeschlossen'},
+    ],
+    tip:'WireGuard läuft auf UDP/51820 — nicht TCP. Das ist einer der Gründe warum WireGuard so schnell ist: kein TCP-Overhead, kein TCP-in-TCP Problem. CrowdSec blockiert auf L4 bevor überhaupt eine Verbindung aufgebaut wird.'
+  },
+  3: {
+    col:'#f97316', label:'Layer 3', title:'Network',
+    subtitle:'IP-Routing · Firewall · DNS · BGP · NAT · Tunnel',
+    desc:'Der Network Layer entscheidet WOHIN Pakete gehen — IP-Routing, DNS-Auflösung, NAT. OPNsense ist dein L3-Champion. Alle Tunnel (Cloudflare, Pangolin, Tailscale) arbeiten auf L3 — sie verpacken Pakete in neue IP-Pakete (IP-in-IP oder IP-in-UDP).',
+    services:[
+      {ico:'🛡️',name:'OPNsense Router',detail:'Static Routes + OSPF-fähig · Multi-WAN Failover · IPv4/IPv6 Dual-Stack · Policy-Based Routing'},
+      {ico:'🌐',name:'Unbound DNS',detail:'Rekursiver DNS-Resolver · DNSSEC-Validierung · DNS-over-TLS · Split-DNS für interne Hosts'},
+      {ico:'🌐',name:'AdGuard Home',detail:'DNS-basiertes Blocking (L3) · Custom DNS-Records für homelab.local · DoH/DoT Support'},
+      {ico:'☁️',name:'Cloudflare Tunnel',detail:'IP-in-TLS Encapsulation · Anycast-Routing über Cloudflares Backbone · DNS bei Cloudflare'},
+      {ico:'🦎',name:'Pangolin / WireGuard',detail:'WireGuard = L3 VPN: IP-Pakete werden in UDP-Pakete verpackt (IP-in-UDP) · Eigene /24 Subnet für WG-Peers'},
+      {ico:'🔒',name:'Tailscale',detail:'100.x.x.x /10 Overlay-Netzwerk · Koordination über Tailscale-Kontrollserver · Exit-Node für vollständiges Routing'},
+    ],
+    tip:'Split-DNS ist L3-Magie: intern löst homelab.local Domains zu privaten IPs auf (via Unbound), extern zu Cloudflare/NPM. Gleiche Domain, unterschiedliche IPs je nach Standort — das ist conditional forwarding.'
+  },
+  2: {
+    col:'#f59e0b', label:'Layer 2', title:'Data Link',
+    subtitle:'VLANs · MAC-Adressen · Ethernet-Frames · Switching',
+    desc:'Der Data Link Layer trennt dein Netz in logische Segmente (VLANs) und arbeitet mit MAC-Adressen. OPNsense erstellt VLANs für Netz-Segmentierung — Management, Server, IoT, Gäste. NetAlertX überwacht auf L2 wer im Netz ist.',
+    services:[
+      {ico:'🛡️',name:'OPNsense VLANs',detail:'802.1Q VLAN-Tagging · VLAN-Interfaces als separate Firewall-Zonen · InterVLAN-Routing mit Firewall-Rules · Empfohlen: VLAN10=Server, VLAN20=Management, VLAN30=IoT, VLAN40=Gäste'},
+      {ico:'🔍',name:'NetAlertX',detail:'ARP-Scanning auf L2 · MAC-Adress-Tracking · Neue Geräte → sofort Alert · Hersteller-Lookup via OUI-Database'},
+      {ico:'🖥️',name:'Proxmox VMs/LXC',detail:'Linux Bridge (vmbr0) als virtueller Switch · VLANs per VM/CT konfigurierbar · SR-IOV für direkte NIC-Zuweisung'},
+      {ico:'🐳',name:'Docker Bridge-Netzwerk',detail:'docker0 Bridge = virtueller L2-Switch · Jedes Compose-Netzwerk ist ein eigenes VLAN-Äquivalent · macvlan für echte L2-Integration'},
+    ],
+    tip:'VLAN-Segmentierung ist der unterschätzte Security-Gewinn: Ein kompromittierter IoT-Gerät (VLAN30) kommt nie ans Server-VLAN (VLAN10) — OPNsense blockt das. Ohne VLANs ist alles im gleichen Flat-Network.'
+  },
+  1: {
+    col:'#e2231a', label:'Layer 1', title:'Physical',
+    subtitle:'Hardware · NICs · Kabel · Switches · HDD/SSD · GPU',
+    desc:'Der Physical Layer ist alles was du anfassen kannst — die echte Hardware. Ohne gute Hardware läuft kein Service. Für ein vollständiges Homelab brauchst du dedizierte NICs, schnelle SSDs für TrueNAS und optional eine GPU für den AI-Stack.',
+    services:[
+      {ico:'🔌',name:'Netzwerk-Hardware',detail:'10G NIC (Intel X550/X710) für Server · 2.5G für Desktop · SFP+ DAC-Kabel zwischen Server und Switch · Managed Switch mit VLAN/QoS'},
+      {ico:'💾',name:'Storage-Hardware',detail:'NVMe SSD für Proxmox-System · SATA SSDs für VMs · HDDs (7200 RPM) für TrueNAS-RAIDZ · ZFS = kein RAID-Controller nötig'},
+      {ico:'🎮',name:'GPU für AI-Stack',detail:'NVIDIA RTX 3060 12GB = Minimum für Ollama + ComfyUI · RTX 4070 Ti für 13B-Modelle · PCIe-Passthrough von Proxmox zur AI-VM'},
+      {ico:'🖥️',name:'Server-Hardware',detail:'Intel i7/Xeon oder AMD Ryzen/EPYC · min. 32GB RAM (64GB für AI) · ECC-RAM für TrueNAS empfohlen · iDRAC/iLO für Remote-Management'},
+    ],
+    tip:'ECC-RAM ist für TrueNAS/ZFS fast Pflicht — ZFS vertraut dem RAM und nutzt ihn als Write-Cache. Ohne ECC kann ein einziger RAM-Bitfehler zu Silent Data Corruption führen. Für Proxmox allein ist ECC optional.'
+  }
+};
+
+function osiClick(n) {
+  document.querySelectorAll('.osi-layer').forEach(el => el.classList.remove('active'));
+  document.querySelector(`[data-layer="${n}"]`).classList.add('active');
+  const d = osiData[n];
+  const topBar = document.getElementById('osi-top-bar');
+  topBar.style.background = `linear-gradient(90deg,${d.col},${d.col}44,transparent)`;
+  document.getElementById('osi-badge').textContent = d.label;
+  document.getElementById('osi-badge').style.cssText = `font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:18px;font-weight:900;border-radius:10px;padding:8px 16px;white-space:nowrap;color:${d.col};background:${d.col}18;border:1.5px solid ${d.col}55`;
+  document.getElementById('osi-title').textContent = d.title;
+  document.getElementById('osi-subtitle').textContent = d.subtitle;
+  document.getElementById('osi-desc').textContent = d.desc;
+  // Services
+  const svc = document.getElementById('osi-services');
+  svc.innerHTML = d.services.map(s => `
+    <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:rgba(255,255,255,.02);border:1px solid #1a0f2e;border-left:2px solid ${d.col}66;border-radius:8px">
+      <span style="font-size:18px;flex-shrink:0;line-height:1.4">${s.ico}</span>
+      <div>
+        <div style="font-family:'Univia Pro','Trebuchet MS',sans-serif;font-size:13px;font-weight:900;color:#e2d5ff;margin-bottom:2px">${s.name}</div>
+        <div style="font-size:11.5px;color:#8a6fc4;line-height:1.55">${s.detail}</div>
+      </div>
+    </div>`).join('');
+  // Tip
+  const tipWrap = document.getElementById('osi-tip-wrap');
+  tipWrap.style.display = 'block';
+  tipWrap.style.setProperty('--osi-c', d.col);
+  tipWrap.style.borderLeftColor = d.col;
+  document.getElementById('osi-tip').textContent = d.tip;
+  // Show content
+  document.getElementById('osi-default').style.display = 'none';
+  document.getElementById('osi-content').style.display = 'block';
+}
+</script>
+
+<!-- ARCHITEKTUR -->
+<section id="architektur">
+  <div class="w">
+    <div class="sec-ey rv" style="--c:var(--pu)">Gesamtübersicht</div>
+    <h2 class="rv d1"><span class="h-grad">Komplette Stack-Architektur</span></h2>
+    <p class="sec-sub rv d2">Alle 35+ Services in Schichten — von der Firewall bis zum AI-Stack. Jede Schicht baut auf der darunterliegenden auf.</p>
+
+    <div class="layers rv d2">
+
+      <!-- L0 Foundation -->
+      <div class="layer open" style="--lc:var(--c0)">
+        <div class="layer-head" onclick="toggleLayer(this)">
+          <div class="layer-num" style="color:var(--c0);background:rgba(226,35,26,.08);border-color:rgba(226,35,26,.2)">L0</div>
+          <div class="layer-title">Foundation — Netzwerk, Hypervisor, Storage</div>
+          <div class="layer-badge lb-active">✅ Aktiv / Vault vorhanden</div>
+          <div class="layer-arrow">▼</div>
+        </div>
+        <div class="layer-body">
+          <div class="layer-content">
+            <div class="svc-grid">
+              <div class="svc" style="--lc:var(--c0)"><div class="svc-name">🔥 OPNsense <span class="svc-tag st-active">Aktiv</span></div><div class="svc-desc">Firewall · IDS/IPS · DHCP · VLANs · HAProxy. Erste Verteidigungslinie — muss VOR allen anderen Services laufen.</div></div>
+              <div class="svc" style="--lc:var(--c0)"><div class="svc-name">🟠 Proxmox VE <span class="svc-tag st-active">Aktiv</span></div><div class="svc-desc">Hypervisor für alle VMs und LXC-Container. Fundament des gesamten Stacks. Vault vorhanden.</div></div>
+              <div class="svc" style="--lc:var(--c0)"><div class="svc-name">💾 TrueNAS SCALE <span class="svc-tag st-active">Aktiv</span></div><div class="svc-desc">NAS-Betriebssystem. NFS, SMB, iSCSI. ZFS-Storage für alle Services. Vault vorhanden.</div></div>
+              <div class="svc" style="--lc:var(--c0)"><div class="svc-name">🐳 Docker + Dockhand <span class="svc-tag st-active">Aktiv</span></div><div class="svc-desc">Container-Runtime und Compose-Stack-Manager. Läuft auf eigener VM/LXC. Vault vorhanden.</div></div>
+              <div class="svc" style="--lc:var(--c0)"><div class="svc-name">☸️ Kubernetes (K8s) <span class="svc-tag st-active">Aktiv</span></div><div class="svc-desc">Container-Orchestration als Lernumgebung. Läuft auf Proxmox VMs. Vault vorhanden.</div></div>
+              <div class="svc" style="--lc:var(--c0)"><div class="svc-name">🤖 Ansible <span class="svc-tag st-active">Aktiv</span></div><div class="svc-desc">Automatisierung, Konfigurationsmanagement, Playbooks für alle anderen Services. Vault vorhanden.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- L1 Tunneling -->
+      <div class="layer open" style="--lc:var(--c1)">
+        <div class="layer-head" onclick="toggleLayer(this)">
+          <div class="layer-num" style="color:var(--c1);background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.2)">L1</div>
+          <div class="layer-title">Tunneling — Öffentlicher & privater Zugang</div>
+          <div class="layer-badge lb-active">✅ Alle 3 aktiv</div>
+          <div class="layer-arrow">▼</div>
+        </div>
+        <div class="layer-body">
+          <div class="layer-content">
+            <div class="svc-grid">
+              <div class="svc" style="--lc:var(--c1)"><div class="svc-name">☁️ Cloudflare Tunnel <span class="svc-tag st-active">Aktiv</span></div><div class="svc-desc">Öffentliche Services ohne Port-Forwarding. CDN + DDoS-Schutz kostenlos. Für alles was öffentlich zugänglich sein soll.</div></div>
+              <div class="svc" style="--lc:var(--c1)"><div class="svc-name">🦔 Pangolin <span class="svc-tag st-active">Aktiv</span></div><div class="svc-desc">Self-hosted Tunnel auf eigener Infrastruktur. Volle Kontrolle, kein Drittanbieter. Alternative zu Cloudflare ohne Abhängigkeit.</div></div>
+              <div class="svc" style="--lc:var(--c1)"><div class="svc-name">🔒 Tailscale <span class="svc-tag st-active">Aktiv</span></div><div class="svc-desc">WireGuard Mesh-VPN. Ausschließlich für privaten Admin-Zugang. Alle Geräte im selben sicheren Netz.</div></div>
+            </div>
+            <div class="note note-b" style="margin-top:14px"><strong>Warum alle 3?</strong> Cloudflare = öffentlich + CDN. Pangolin = self-hosted Kontrolle. Tailscale = privat/Admin. Alle drei decken verschiedene Use-Cases ab — kein Overlap.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- L2 Reverse Proxy -->
+      <div class="layer open" style="--lc:var(--gr)">
+        <div class="layer-head" onclick="toggleLayer(this)">
+          <div class="layer-num" style="color:var(--gr);background:rgba(52,211,153,.07);border-color:rgba(52,211,153,.2)">L2</div>
+          <div class="layer-title">Reverse Proxy — SSL, Routing, Access Lists</div>
+          <div class="layer-badge lb-active">✅ Nginx Proxy Manager aktiv</div>
+          <div class="layer-arrow">▼</div>
+        </div>
+        <div class="layer-body">
+          <div class="layer-content">
+            <div class="svc-grid">
+              <div class="svc" style="--lc:var(--gr)"><div class="svc-name">🔀 Nginx Proxy Manager <span class="svc-tag st-active">Aktiv</span></div><div class="svc-desc">Alle eingehenden Requests werden hier geroutet. SSL-Terminierung, Let's Encrypt Wildcard, Access Lists, Streams. Vault + Guide vorhanden.</div></div>
+              <div class="svc" style="--lc:var(--gr)"><div class="svc-name">🛡️ CrowdSec <span class="svc-tag st-new">Geplant</span></div><div class="svc-desc">Direkt in NPM integrierbar. Blockt böse IPs automatisch basierend auf kollektiver Threat Intelligence. Empfohlen für alle exponierten Services.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- L3 Auth -->
+      <div class="layer open" style="--lc:var(--pu)">
+        <div class="layer-head" onclick="toggleLayer(this)">
+          <div class="layer-num" style="color:var(--pu);background:rgba(192,132,252,.07);border-color:rgba(192,132,252,.2)">L3</div>
+          <div class="layer-title">Identity & Auth — SSO für alle Services</div>
+          <div class="layer-badge lb-active">✅ Authentik aktiv</div>
+          <div class="layer-arrow">▼</div>
+        </div>
+        <div class="layer-body">
+          <div class="layer-content">
+            <div class="svc-grid">
+              <div class="svc" style="--lc:var(--pu)"><div class="svc-name">🔑 Authentik <span class="svc-tag st-active">Aktiv</span></div><div class="svc-desc">Single Sign-On, OIDC, SAML, OAuth2. MFA (TOTP/Passkey). Alle folgenden Services können sich über Authentik anmelden. Vault vorhanden.</div></div>
+              <div class="svc" style="--lc:var(--pu)"><div class="svc-name">🔐 Vaultwarden <span class="svc-tag st-new">Phase 1</span></div><div class="svc-desc">Bitwarden self-hosted. Passwort-Manager für alle Geräte. Browser-Extension, iOS/Android App. Sollte FRÜH installiert werden.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- L4 Monitoring -->
+      <div class="layer" style="--lc:var(--cy)">
+        <div class="layer-head" onclick="toggleLayer(this)">
+          <div class="layer-num" style="color:var(--cy);background:rgba(34,211,238,.06);border-color:rgba(34,211,238,.18)">L4</div>
+          <div class="layer-title">Monitoring, SIEM & Observability</div>
+          <div class="layer-badge lb-active">✅ CheckMK + NetAlertX + Splunk aktiv</div>
+          <div class="layer-arrow">▼</div>
+        </div>
+        <div class="layer-body">
+          <div class="layer-content">
+            <div class="svc-grid">
+              <div class="svc" style="--lc:var(--cy)"><div class="svc-name">📊 CheckMK <span class="svc-tag st-active">Aktiv</span></div><div class="svc-desc">Host/Service-Monitoring, Alerts, Schwellenwerte. Prüft ob Dienste laufen. Vault vorhanden.</div></div>
+              <div class="svc" style="--lc:var(--cy)"><div class="svc-name">🔍 NetAlertX <span class="svc-tag st-active">Aktiv</span></div><div class="svc-desc">Netzwerk-Präsenz, Device-Tracking. Meldet neue Geräte im Netz. Vault vorhanden.</div></div>
+              <div class="svc" style="--lc:var(--cy)"><div class="svc-name">📈 Splunk <span class="svc-tag st-active">Aktiv</span></div><div class="svc-desc">SIEM, Log-Analyse, Korrelation, Dashboards. Security-Events aus OPNsense, System-Logs. Vault vorhanden.</div></div>
+              <div class="svc" style="--lc:var(--cy)"><div class="svc-name">🟢 Uptime Kuma <span class="svc-tag st-new">Geplant</span></div><div class="svc-desc">Einfaches Service-Status-Dashboard. HTTP/TCP/Ping-Checks. Schickt Alerts an Gotify. Ergänzt CheckMK.</div></div>
+              <div class="svc" style="--lc:var(--cy)"><div class="svc-name">📉 Grafana + Prometheus <span class="svc-tag st-new">Geplant</span></div><div class="svc-desc">Metriken-Dashboards und Time-Series. Node-Exporter für Hardware-Metriken. Visuell schöner als CheckMK.</div></div>
+              <div class="svc" style="--lc:var(--cy)"><div class="svc-name">🔔 Gotify <span class="svc-tag st-new">Geplant</span></div><div class="svc-desc">Push-Notifications auf Android/iOS. REST API — alle Services können pushen. Ersetzt externe Notification-Dienste.</div></div>
+            </div>
+            <div class="note note-p" style="margin-top:14px"><strong>Alle 3 Monitoring-Tools behalten?</strong> Ja! CheckMK = Host/Service-Checks. Splunk = Log-Analyse/SIEM. Grafana = Metriken-Dashboards. Jedes deckt eine andere Ebene ab.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- L5 Core Services -->
+      <div class="layer" style="--lc:var(--c2)">
+        <div class="layer-head" onclick="toggleLayer(this)">
+          <div class="layer-num" style="color:var(--c2);background:rgba(16,185,129,.06);border-color:rgba(16,185,129,.18)">L5</div>
+          <div class="layer-title">Kern-Services — Täglich genutzte Anwendungen</div>
+          <div class="layer-badge lb-planned">📦 Phase 2 — Geplant</div>
+          <div class="layer-arrow">▼</div>
+        </div>
+        <div class="layer-body">
+          <div class="layer-content">
+            <div class="svc-grid">
+              <div class="svc" style="--lc:var(--c2)"><div class="svc-name">📷 Immich <span class="svc-tag st-new">Geplant</span></div><div class="svc-desc">Google Photos Ersatz. Automatischer Upload vom Handy. Gesichtserkennung, KI-Klassifizierung, Timeline. iOS + Android App.</div></div>
+              <div class="svc" style="--lc:var(--c2)"><div class="svc-name">📄 Paperless-ngx <span class="svc-tag st-new">Geplant</span></div><div class="svc-desc">Dokumente digitalisieren mit OCR. Auto-Import aus Scanner/Email/Ordner. Volltext-Suche in allen Dokumenten.</div></div>
+              <div class="svc" style="--lc:var(--c2)"><div class="svc-name">🗂️ Gitea / Forgejo <span class="svc-tag st-new">Geplant</span></div><div class="svc-desc">GitHub Ersatz self-hosted. Code, Issues, CI/CD, eigene Docker/npm-Registry. Für alle Homelab-Skripte und Configs.</div></div>
+              <div class="svc" style="--lc:var(--c2)"><div class="svc-name">☁️ Nextcloud <span class="svc-tag st-opt">Optional</span></div><div class="svc-desc">Dateien, Kalender, Kontakte, Video-Calls. Google Drive Ersatz. Optional wenn Immich + Gitea den Großteil abdecken.</div></div>
+              <div class="svc" style="--lc:var(--c2)"><div class="svc-name">🛡️ AdGuard Home <span class="svc-tag st-new">Geplant</span></div><div class="svc-desc">DNS-Blocker netzwerkweit. Alle Geräte (auch Smart-TV, Handy) sind werbefrei ohne Browser-Extension.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- L6 Kommunikation -->
+      <div class="layer" style="--lc:var(--c3)">
+        <div class="layer-head" onclick="toggleLayer(this)">
+          <div class="layer-num" style="color:var(--c3);background:rgba(59,130,246,.06);border-color:rgba(59,130,246,.18)">L6</div>
+          <div class="layer-title">Kommunikation & Automation</div>
+          <div class="layer-badge lb-planned">📦 Phase 3 — Geplant</div>
+          <div class="layer-arrow">▼</div>
+        </div>
+        <div class="layer-body">
+          <div class="layer-content">
+            <div class="svc-grid">
+              <div class="svc" style="--lc:var(--c3)"><div class="svc-name">💬 Matrix (Synapse) <span class="svc-tag st-new">Geplant</span></div><div class="svc-desc">Self-hosted Chat-Server. Federation mit anderen Servern. E2E-Encryption. Ersetze WhatsApp/Discord vollständig.</div></div>
+              <div class="svc" style="--lc:var(--c3)"><div class="svc-name">🌐 Element <span class="svc-tag st-new">Geplant</span></div><div class="svc-desc">Matrix Web/Desktop/Mobile Client. Spaces wie Discord-Server. Voice/Video-Calls. Authentik SSO-Integration.</div></div>
+              <div class="svc" style="--lc:var(--c3)"><div class="svc-name">⚡ n8n <span class="svc-tag st-new">Geplant</span></div><div class="svc-desc">Workflow-Automation. 500+ Integrationen. AI-Nodes für LLM-Workflows. Verbindet Immich → Paperless → Matrix → Gotify.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- L7 AI Stack -->
+      <div class="layer" id="ai" style="--lc:var(--c4)">
+        <div class="layer-head" onclick="toggleLayer(this)">
+          <div class="layer-num" style="color:var(--c4);background:rgba(168,85,247,.07);border-color:rgba(168,85,247,.2)">L7</div>
+          <div class="layer-title">AI Stack — Lokale KI ohne Cloud</div>
+          <div class="layer-badge lb-planned">📦 Phase 4 — Geplant</div>
+          <div class="layer-arrow">▼</div>
+        </div>
+        <div class="layer-body">
+          <div class="layer-content">
+            <div class="svc-grid">
+              <div class="svc" style="--lc:var(--c4)"><div class="svc-name">🦙 Ollama <span class="svc-tag st-new">Geplant</span></div><div class="svc-desc">LLM-Backend. Verwaltet alle Modelle (Llama 3, Mistral, Gemma). Läuft auf GPU + CPU. REST API für alle anderen AI-Tools.</div></div>
+              <div class="svc" style="--lc:var(--c4)"><div class="svc-name">🧠 AnythingLLM <span class="svc-tag st-new">Geplant</span></div><div class="svc-desc">LLM-Frontend + RAG. Dokumente hochladen, Wissensdatenbank aufbauen. ARM-Support für Pi. Multi-User, API-Keys.</div></div>
+              <div class="svc" style="--lc:var(--c4)"><div class="svc-name">🎨 ComfyUI <span class="svc-tag st-new">Geplant</span></div><div class="svc-desc">Bildgenerierung via Node-Graph-Workflows. SDXL, Flux, SD3. Läuft auf NVIDIA GPU. Automatisierbare Pipelines.</div></div>
+              <div class="svc" style="--lc:var(--c4)"><div class="svc-name">🎙️ WhisperX <span class="svc-tag st-new">Geplant</span></div><div class="svc-desc">Speech-to-Text. Schneller als original Whisper. Speaker-Diarization (wer spricht wann). REST API für n8n-Integration.</div></div>
+              <div class="svc" style="--lc:var(--c4)"><div class="svc-name">💬 LibreChat <span class="svc-tag st-opt">Optional</span></div><div class="svc-desc">Multi-Provider Chat (Ollama + OpenAI + Anthropic). Multi-User-fähig. Optional wenn AnythingLLM reicht.</div></div>
+              <div class="svc" style="--lc:var(--c0)"><div class="svc-name">☁️ OpenStack <span class="svc-tag st-active">Aktiv (Lernen)</span></div><div class="svc-desc">Private Cloud auf eigenem Server. Nested in Proxmox. Für Lernen und Zertifizierungen. Vault + Guide vorhanden.</div></div>
+            </div>
+            <div class="note note-w" style="margin-top:14px"><strong>GPU empfohlen:</strong> NVIDIA RTX 3060 12GB oder besser für ComfyUI + WhisperX. Ollama + AnythingLLM laufen auch CPU-only, aber langsamer.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- INSTALLATIONSREIHENFOLGE -->
+<section id="reihenfolge">
+  <div class="w">
+    <div class="sec-ey rv" style="--c:var(--gr)">Step by Step</div>
+    <h2 class="rv d1"><span class="h-grad3">Installations-Reihenfolge</span></h2>
+    <p class="sec-sub rv d2">Jeder Service baut auf dem vorherigen auf. Diese Reihenfolge stellt sicher, dass Abhängigkeiten stimmen und Sicherheit von Anfang an berücksichtigt wird.</p>
+
+    <div class="phase-list rv d2">
+      <div class="phase-item" style="--pc:var(--c0)">
+        <div class="pi-left"><div class="pi-dot">01</div><div class="pi-line"></div></div>
+        <div class="pi-right">
+          <div class="pi-phase">Foundation</div>
+          <div class="pi-t">Proxmox VE — Hypervisor Fundament</div>
+          <div class="pi-d">Alles läuft auf Proxmox. Bare-Metal installieren, ZFS-Pool einrichten, Netzwerk-Bridges konfigurieren. <strong>Vault vorhanden ✅</strong></div>
+          <div class="pi-tags"><span class="pi-tag">bare-metal</span><span class="pi-tag">zfs</span><span class="pi-tag">bridges</span></div>
+        </div>
+      </div>
+      <div class="phase-item" style="--pc:var(--c0)">
+        <div class="pi-left"><div class="pi-dot">02</div><div class="pi-line"></div></div>
+        <div class="pi-right">
+          <div class="pi-phase">Foundation</div>
+          <div class="pi-t">OPNsense — Netzwerk absichern BEVOR Services laufen</div>
+          <div class="pi-d">Firewall-Regeln, VLANs, DHCP, IDS/IPS einrichten bevor irgendein anderer Service ans Internet geht. <strong>Vault vorhanden ✅</strong></div>
+          <div class="pi-tags"><span class="pi-tag">firewall</span><span class="pi-tag">vlan</span><span class="pi-tag">ids/ips</span></div>
+        </div>
+      </div>
+      <div class="phase-item" style="--pc:var(--c0)">
+        <div class="pi-left"><div class="pi-dot">03</div><div class="pi-line"></div></div>
+        <div class="pi-right">
+          <div class="pi-phase">Foundation</div>
+          <div class="pi-t">TrueNAS SCALE — Storage für alle Services</div>
+          <div class="pi-d">NFS/SMB-Shares einrichten. Datasets für Docker-Volumes, VMs, Backups anlegen. Alle Services können Storage nutzen. <strong>Vault vorhanden ✅</strong></div>
+          <div class="pi-tags"><span class="pi-tag">nfs</span><span class="pi-tag">smb</span><span class="pi-tag">zfs</span><span class="pi-tag">datasets</span></div>
+        </div>
+      </div>
+      <div class="phase-item" style="--pc:var(--c0)">
+        <div class="pi-left"><div class="pi-dot">04</div><div class="pi-line"></div></div>
+        <div class="pi-right">
+          <div class="pi-phase">Foundation</div>
+          <div class="pi-t">AdGuard Home — DNS-Blocker früh einrichten</div>
+          <div class="pi-d">Als DNS-Server im Router eingetragen. Sofort haben alle Geräte netzwerkweiten Werbeblocker. Auch für interne .homelab Domains.</div>
+          <div class="pi-tags"><span class="pi-tag">dns</span><span class="pi-tag">adblock</span><span class="pi-tag">docker</span></div>
+        </div>
+      </div>
+      <div class="phase-item" style="--pc:var(--gr)">
+        <div class="pi-left"><div class="pi-dot">05</div><div class="pi-line"></div></div>
+        <div class="pi-right">
+          <div class="pi-phase">Zugang</div>
+          <div class="pi-t">Nginx Proxy Manager — Alle Services über HTTPS</div>
+          <div class="pi-d">SSL-Terminierung, Wildcard-Certs einrichten. Bevor Services öffentlich erreichbar werden. <strong>Vault + Guide vorhanden ✅</strong></div>
+          <div class="pi-tags"><span class="pi-tag">ssl</span><span class="pi-tag">https</span><span class="pi-tag">wildcard</span></div>
+        </div>
+      </div>
+      <div class="phase-item" style="--pc:var(--c1)">
+        <div class="pi-left"><div class="pi-dot">06</div><div class="pi-line"></div></div>
+        <div class="pi-right">
+          <div class="pi-phase">Tunneling</div>
+          <div class="pi-t">Cloudflare Tunnel + Tailscale + Pangolin</div>
+          <div class="pi-d">Alle drei Tunneling-Lösungen einrichten. Cloudflare für öffentliche Services. Tailscale für privaten Admin-Zugang. Pangolin für self-hosted Kontrolle. <strong>Vaults vorhanden ✅</strong></div>
+          <div class="pi-tags"><span class="pi-tag">cloudflare</span><span class="pi-tag">tailscale</span><span class="pi-tag">pangolin</span></div>
+        </div>
+      </div>
+      <div class="phase-item" style="--pc:var(--pu)">
+        <div class="pi-left"><div class="pi-dot">07</div><div class="pi-line"></div></div>
+        <div class="pi-right">
+          <div class="pi-phase">Identity</div>
+          <div class="pi-t">Authentik — SSO einrichten bevor andere Services</div>
+          <div class="pi-d">Single Sign-On einrichten. Danach alle neuen Services mit Authentik verbinden statt eigene User-DBs. Spart enorm Zeit. <strong>Vault vorhanden ✅</strong></div>
+          <div class="pi-tags"><span class="pi-tag">sso</span><span class="pi-tag">oidc</span><span class="pi-tag">mfa</span></div>
+        </div>
+      </div>
+
+      <div class="phase-item" style="--pc:var(--c1)">
+        <div class="pi-left"><div class="pi-dot">08</div><div class="pi-line"></div></div>
+        <div class="pi-right">
+          <div class="pi-phase">Phase 1 — Sicherheit</div>
+          <div class="pi-t">Vaultwarden — Passwort-Manager als erstes!</div>
+          <div class="pi-d">Bitwarden self-hosted. SOFORT alle Passwörter hier speichern die du für andere Services einrichtest. Browser-Extension auf allen Geräten installieren.</div>
+          <div class="pi-tags"><span class="pi-tag">passwords</span><span class="pi-tag">bitwarden</span><span class="pi-tag">2fa</span></div>
+        </div>
+      </div>
+      <div class="phase-item" style="--pc:var(--c1)">
+        <div class="pi-left"><div class="pi-dot">09</div><div class="pi-line"></div></div>
+        <div class="pi-right">
+          <div class="pi-phase">Phase 1 — Sicherheit</div>
+          <div class="pi-t">CrowdSec — Auto-Ban für böse IPs</div>
+          <div class="pi-d">NPM-Bouncer einrichten. Alle exponierten Services werden automatisch vor bekannten Angreifern geschützt. Kollektive Threat Intelligence.</div>
+          <div class="pi-tags"><span class="pi-tag">security</span><span class="pi-tag">ips</span><span class="pi-tag">npm</span></div>
+        </div>
+      </div>
+      <div class="phase-item" style="--pc:var(--c1)">
+        <div class="pi-left"><div class="pi-dot">10</div><div class="pi-line"></div></div>
+        <div class="pi-right">
+          <div class="pi-phase">Phase 1 — Monitoring</div>
+          <div class="pi-t">CheckMK + NetAlertX + Splunk + Uptime Kuma + Gotify</div>
+          <div class="pi-d">Gesamtes Monitoring-Stack aufbauen. CheckMK + Splunk + NetAlertX bereits aktiv. Uptime Kuma und Gotify ergänzen. Dann Grafana + Prometheus für Metriken. <strong>Vaults vorhanden ✅</strong></div>
+          <div class="pi-tags"><span class="pi-tag">monitoring</span><span class="pi-tag">siem</span><span class="pi-tag">alerts</span><span class="pi-tag">push</span></div>
+        </div>
+      </div>
+      <div class="phase-item" style="--pc:var(--c1)">
+        <div class="pi-left"><div class="pi-dot">11</div><div class="pi-line"></div></div>
+        <div class="pi-right">
+          <div class="pi-phase">Phase 1 — Automation</div>
+          <div class="pi-t">Ansible — Gesamten Stack automatisieren</div>
+          <div class="pi-d">Playbooks für alle Services schreiben. Updates, Deployments, Backups — alles automatisiert. Ab hier läuft der Stack fast von selbst. <strong>Vault vorhanden ✅</strong></div>
+          <div class="pi-tags"><span class="pi-tag">ansible</span><span class="pi-tag">playbooks</span><span class="pi-tag">iac</span></div>
+        </div>
+      </div>
+
+      <div class="phase-item" style="--pc:var(--c2)">
+        <div class="pi-left"><div class="pi-dot">12</div><div class="pi-line"></div></div>
+        <div class="pi-right">
+          <div class="pi-phase">Phase 2 — Kern-Services</div>
+          <div class="pi-t">Immich — Fotos & Videos vom Handy auto-uploaden</div>
+          <div class="pi-d">App auf Handy installieren. Automatischer Upload im Hintergrund. KI-Klassifizierung läuft lokal. Google Photos kann gekündigt werden.</div>
+          <div class="pi-tags"><span class="pi-tag">photos</span><span class="pi-tag">videos</span><span class="pi-tag">mobile</span><span class="pi-tag">ai</span></div>
+        </div>
+      </div>
+      <div class="phase-item" style="--pc:var(--c2)">
+        <div class="pi-left"><div class="pi-dot">13</div><div class="pi-line"></div></div>
+        <div class="pi-right">
+          <div class="pi-phase">Phase 2 — Kern-Services</div>
+          <div class="pi-t">Paperless-ngx + Gitea + Nextcloud</div>
+          <div class="pi-d">Dokumente digitalisieren, Code-Repos aufbauen, optional Cloud-Files. Diese Services bilden den produktiven Kern für den Alltag.</div>
+          <div class="pi-tags"><span class="pi-tag">ocr</span><span class="pi-tag">git</span><span class="pi-tag">files</span></div>
+        </div>
+      </div>
+
+      <div class="phase-item" style="--pc:var(--c3)">
+        <div class="pi-left"><div class="pi-dot">14</div><div class="pi-line"></div></div>
+        <div class="pi-right">
+          <div class="pi-phase">Phase 3 — Kommunikation</div>
+          <div class="pi-t">Matrix + Element — Self-hosted Messaging</div>
+          <div class="pi-d">Synapse-Server einrichten, Element als Client. Alle Freunde/Familie können sich mit Element-App verbinden. E2E-Verschlüsselt, kein WhatsApp mehr nötig.</div>
+          <div class="pi-tags"><span class="pi-tag">matrix</span><span class="pi-tag">element</span><span class="pi-tag">e2ee</span></div>
+        </div>
+      </div>
+      <div class="phase-item" style="--pc:var(--c3)">
+        <div class="pi-left"><div class="pi-dot">15</div><div class="pi-line"></div></div>
+        <div class="pi-right">
+          <div class="pi-phase">Phase 3 — Automation</div>
+          <div class="pi-t">n8n — Alles miteinander verbinden</div>
+          <div class="pi-d">Workflows bauen: Neues Foto in Immich → automatisch in Paperless taggen. Alert in CheckMK → Push via Gotify → Nachricht in Matrix. AI-Nodes mit Ollama verbinden.</div>
+          <div class="pi-tags"><span class="pi-tag">automation</span><span class="pi-tag">workflows</span><span class="pi-tag">ai-nodes</span></div>
+        </div>
+      </div>
+
+      <div class="phase-item" style="--pc:var(--c4)">
+        <div class="pi-left"><div class="pi-dot">16</div><div class="pi-line"></div></div>
+        <div class="pi-right">
+          <div class="pi-phase">Phase 4 — AI Stack</div>
+          <div class="pi-t">Ollama + AnythingLLM + ComfyUI + WhisperX</div>
+          <div class="pi-d">GPU einrichten, Ollama mit ersten Modellen (Llama 3, Mistral). AnythingLLM für RAG mit eigenen Dokumenten. ComfyUI für Bildgenerierung. WhisperX für Transkriptionen.</div>
+          <div class="pi-tags"><span class="pi-tag">ollama</span><span class="pi-tag">llm</span><span class="pi-tag">rag</span><span class="pi-tag">comfyui</span><span class="pi-tag">whisper</span></div>
+        </div>
+      </div>
+
+      <div class="phase-item" style="--pc:var(--c5)">
+        <div class="pi-left"><div class="pi-dot">17</div><div class="pi-line"></div></div>
+        <div class="pi-right">
+          <div class="pi-phase">Phase 5 — Lernen</div>
+          <div class="pi-t">Kubernetes + OpenStack — Lernumgebungen parallel</div>
+          <div class="pi-d">Parallel zu allem anderen — K8s und OpenStack in eigenen VMs zum Lernen. CKA-Zertifizierung vorbereiten. OpenStack Vault + Guide bereits vorhanden.</div>
+          <div class="pi-tags"><span class="pi-tag">k8s</span><span class="pi-tag">openstack</span><span class="pi-tag">cka</span><span class="pi-tag">learning</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- REDUNDANZ -->
+<section id="redundanz">
+  <div class="w">
+    <div class="sec-ey rv" style="--c:var(--yw)">Was ist doppelt?</div>
+    <h2 class="rv d1"><span class="h-grad2">Redundanzen — aber trotzdem behalten</span></h2>
+    <p class="sec-sub rv d2">Viele Services überschneiden sich scheinbar. Aber für ein Homelab das gleichzeitig Lernumgebung ist gilt: <strong>Behalte alles, was verschiedene Konzepte lehrt.</strong></p>
+
+    <div class="cw rv d2">
+      <table class="ct">
+        <thead><tr><th>Services</th><th>Overlap</th><th>Unterschied</th><th>Empfehlung</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>CheckMK + Splunk + Grafana</td>
+            <td><span class="m">Monitoring</span></td>
+            <td>CheckMK = Uptime/Checks. Splunk = SIEM/Logs. Grafana = Metriken/Dashboards</td>
+            <td><span class="y">Alle 3 behalten — verschiedene Ebenen!</span></td>
+          </tr>
+          <tr>
+            <td>Cloudflare + Pangolin + Tailscale</td>
+            <td><span class="m">Tunneling</span></td>
+            <td>CF = öffentlich+CDN. Pangolin = self-hosted. Tailscale = privat/admin</td>
+            <td><span class="y">Alle 3 behalten — verschiedene Use-Cases</span></td>
+          </tr>
+          <tr>
+            <td>Docker + Kubernetes</td>
+            <td><span class="m">Container</span></td>
+            <td>Docker = Produktion (einfach). K8s = Lernumgebung (Zertifizierung)</td>
+            <td><span class="y">Beide behalten — Docker prod, K8s lernen</span></td>
+          </tr>
+          <tr>
+            <td>Authentik + OPNsense Auth</td>
+            <td><span class="m">Auth</span></td>
+            <td>OPNsense = Netz-Auth (VPN/Portal). Authentik = App-Auth (SSO/OIDC)</td>
+            <td><span class="y">Beide behalten — ergänzen sich</span></td>
+          </tr>
+          <tr>
+            <td>AnythingLLM + LibreChat</td>
+            <td><span class="m">LLM Frontend</span></td>
+            <td>AnythingLLM = RAG/Docs/ARM. LibreChat = Multi-User/Multi-Provider</td>
+            <td><span class="m">Erstmal nur AnythingLLM — LibreChat optional</span></td>
+          </tr>
+          <tr>
+            <td>ComfyUI + SD WebUI</td>
+            <td><span class="m">Bildgenerierung</span></td>
+            <td>ComfyUI = Workflows/Power. SD WebUI = Einfach/schnell</td>
+            <td><span class="m">ComfyUI empfohlen — mächtiger, steilere Kurve</span></td>
+          </tr>
+          <tr>
+            <td>Immich + Nextcloud (Photos)</td>
+            <td><span class="m">Foto-Cloud</span></td>
+            <td>Immich = spezialisiert, KI-Features. Nextcloud = Generalist</td>
+            <td><span class="y">Immich für Fotos — Nextcloud für alles andere</span></td>
+          </tr>
+          <tr>
+            <td>OpenStack + Proxmox</td>
+            <td><span class="m">VM-Mgmt</span></td>
+            <td>Proxmox = Homelab Hypervisor. OpenStack = Private Cloud lernen</td>
+            <td><span class="y">Proxmox produktiv, OpenStack Lernumgebung</span></td>
+          </tr>
+          <tr>
+            <td>NetAlertX + Uptime Kuma</td>
+            <td><span class="m">Status-Monitor</span></td>
+            <td>NetAlertX = Netz-Geräte. Uptime Kuma = Service HTTP/TCP-Checks</td>
+            <td><span class="y">Beide behalten — verschiedene Scope</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- WAS NOCH FEHLT -->
+<section id="missing">
+  <div class="w">
+    <div class="sec-ey rv" style="--c:var(--c5)">Empfehlungen</div>
+    <h2 class="rv d1"><span class="h-grad">Was noch fehlt — sinnvolle Ergänzungen</span></h2>
+    <p class="sec-sub rv d2">Services die deinen Stack deutlich wertvoller machen würden — sortiert nach Priorität.</p>
+
+    <div class="gc-grid rv d2">
+      <div class="gc" style="--gcc:var(--gr);--gca:rgba(52,211,153,.06);--gcf:rgba(52,211,153,.5)">
+        <div class="gc-top"><span class="gc-icon">🔐</span><span class="gc-badge" style="color:var(--gr);border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.07)">Sofort</span></div>
+        <div class="gc-t">Vaultwarden</div>
+        <div class="gc-d">Passwort-Manager auf Basis von Bitwarden. Alle Browser-Extensions + mobile Apps funktionieren. Absolut unverzichtbar — installiere es als eines der ersten Services.</div>
+      </div>
+      <div class="gc" style="--gcc:var(--yw);--gca:rgba(251,191,36,.05);--gcf:rgba(251,191,36,.5)">
+        <div class="gc-top"><span class="gc-icon">🛡️</span><span class="gc-badge" style="color:var(--yw);border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.06)">Wichtig</span></div>
+        <div class="gc-t">CrowdSec</div>
+        <div class="gc-d">Lässt sich direkt in NPM einbinden. Blockt automatisch Angreifer aus einer kollektiven Datenbank. Schützt alle deine exponierten Services ohne Konfigurationsaufwand.</div>
+      </div>
+      <div class="gc" style="--gcc:var(--cy);--gca:rgba(34,211,238,.05);--gcf:rgba(34,211,238,.5)">
+        <div class="gc-top"><span class="gc-icon">🟢</span><span class="gc-badge" style="color:var(--cy);border-color:rgba(34,211,238,.3);background:rgba(34,211,238,.06)">Wichtig</span></div>
+        <div class="gc-t">Uptime Kuma</div>
+        <div class="gc-d">Einfaches aber elegantes Status-Dashboard. HTTP/TCP/Ping-Checks für alle deine Services. Push-Alerts an Gotify. Ergänzt CheckMK mit einer schönen Status-Page.</div>
+      </div>
+      <div class="gc" style="--gcc:var(--c4);--gca:rgba(168,85,247,.06);--gcf:rgba(168,85,247,.5)">
+        <div class="gc-top"><span class="gc-icon">📉</span><span class="gc-badge" style="color:var(--c4);border-color:rgba(168,85,247,.3);background:rgba(168,85,247,.07)">Empfohlen</span></div>
+        <div class="gc-t">Grafana + Prometheus</div>
+        <div class="gc-d">Metriken-Dashboards mit historischen Daten. Node-Exporter für CPU/RAM/Disk aller Hosts. cAdvisor für Docker-Container. Schöner als CheckMK für Trend-Analyse.</div>
+      </div>
+      <div class="gc" style="--gcc:var(--c3);--gca:rgba(59,130,246,.05);--gcf:rgba(59,130,246,.5)">
+        <div class="gc-top"><span class="gc-icon">📦</span><span class="gc-badge" style="color:var(--c3);border-color:rgba(59,130,246,.3);background:rgba(59,130,246,.06)">Empfohlen</span></div>
+        <div class="gc-t">Proxmox Backup Server</div>
+        <div class="gc-d">Dedizierter Backup-Server für alle Proxmox VMs und LXCs. Deduplizierung spart enorm Speicher. Verschlüsselt. Auf einer zweiten Disk oder einem alten PC.</div>
+      </div>
+      <div class="gc" style="--gcc:var(--c2);--gca:rgba(16,185,129,.05);--gcf:rgba(16,185,129,.5)">
+        <div class="gc-top"><span class="gc-icon">🗂️</span><span class="gc-badge" style="color:var(--c2);border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.06)">Nützlich</span></div>
+        <div class="gc-t">Gitea / Forgejo</div>
+        <div class="gc-d">GitHub Ersatz für alle deine Homelab-Configs, Ansible-Playbooks, Docker-Composes. CI/CD mit Gitea Actions. Eigene Docker/npm-Registry. Versionskontrolle für alles.</div>
+      </div>
+      <div class="gc" style="--gcc:var(--or);--gca:rgba(249,115,22,.05);--gcf:rgba(249,115,22,.5)">
+        <div class="gc-top"><span class="gc-icon">🎬</span><span class="gc-badge" style="color:var(--or);border-color:rgba(249,115,22,.3);background:rgba(249,115,22,.06)">Komfort</span></div>
+        <div class="gc-t">Jellyfin</div>
+        <div class="gc-d">Media-Server für Filme, Serien, Musik. Hardware-Transcoding (Intel QSV, NVIDIA). Alle Geräte (Smart-TV, App, Browser). Plex ohne monatliches Abo.</div>
+      </div>
+      <div class="gc" style="--gcc:var(--c5);--gca:rgba(236,72,153,.05);--gcf:rgba(236,72,153,.5)">
+        <div class="gc-top"><span class="gc-icon">📚</span><span class="gc-badge" style="color:var(--c5);border-color:rgba(236,72,153,.3);background:rgba(236,72,153,.06)">Nützlich</span></div>
+        <div class="gc-t">Bookstack</div>
+        <div class="gc-d">Internes Wiki für dein Homelab-Wissen. Confluence Ersatz. Alles was du lernst dort dokumentieren. Ergänzt deine Obsidian-Vaults perfekt als Web-Version.</div>
+      </div>
+      <div class="gc" style="--gcc:var(--pu);--gca:rgba(192,132,252,.06);--gcf:rgba(192,132,252,.5)">
+        <div class="gc-top"><span class="gc-icon">🏠</span><span class="gc-badge" style="color:var(--pu);border-color:rgba(192,132,252,.3);background:rgba(192,132,252,.07)">Dashboard</span></div>
+        <div class="gc-t">Homepage (benphelps)</div>
+        <div class="gc-d">Service-Dashboard mit Widgets für alle deine Services. Zeigt Proxmox-Status, Speicher, Saur/Radarr, Wetter — alles auf einer Seite. Startseite für alle Browser.</div>
+      </div>
+      <div class="gc" style="--gcc:var(--gr);--gca:rgba(52,211,153,.05);--gcf:rgba(52,211,153,.5)">
+        <div class="gc-top"><span class="gc-icon">🐳</span><span class="gc-badge" style="color:var(--gr);border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.06)">DevOps</span></div>
+        <div class="gc-t">Dockge</div>
+        <div class="gc-d">Leichtgewichtige Docker-Compose-Stack-GUI. Einfacher als Portainer, fokussiert auf Compose-Stacks. Ideal für schnelle Deployments ohne CLI.</div>
+      </div>
+      <div class="gc" style="--gcc:var(--yw);--gca:rgba(251,191,36,.05);--gcf:rgba(251,191,36,.5)">
+        <div class="gc-top"><span class="gc-icon">💰</span><span class="gc-badge" style="color:var(--yw);border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.06)">Life</span></div>
+        <div class="gc-t">Firefly III</div>
+        <div class="gc-d">Finanzverwaltung und Budget-Tracking. YNAB Ersatz. Automatische Buchungsregeln, Statistiken. n8n kann automatisch Buchungen importieren.</div>
+      </div>
+      <div class="gc" style="--gcc:var(--c0);--gca:rgba(226,35,26,.05);--gcf:rgba(226,35,26,.5)">
+        <div class="gc-top"><span class="gc-icon">🍽️</span><span class="gc-badge" style="color:var(--c0);border-color:rgba(226,35,26,.3);background:rgba(226,35,26,.06)">Alltag</span></div>
+        <div class="gc-t">Mealie</div>
+        <div class="gc-d">Rezepte und Meal-Planner. Import von jeder Webseite mit einem Klick. Wochenpläne, automatische Einkaufslisten. Für die ganze Familie nutzbar.</div>
+      </div>
+    </div>
+
+    <div class="tags rv d4" style="margin-top:32px">
+      <span class="tag on">proxmox</span><span class="tag on">opnsense</span><span class="tag on">truenas</span>
+      <span class="tag on">docker</span><span class="tag on">kubernetes</span><span class="tag on">ansible</span>
+      <span class="tag on">nginx-proxy-manager</span><span class="tag on">authentik</span><span class="tag on">tailscale</span>
+      <span class="tag">vaultwarden</span><span class="tag">immich</span><span class="tag">paperless</span>
+      <span class="tag">matrix</span><span class="tag">element</span><span class="tag">gotify</span>
+      <span class="tag">n8n</span><span class="tag">ollama</span><span class="tag">anythingllm</span>
+      <span class="tag">comfyui</span><span class="tag">whisperx</span><span class="tag">grafana</span>
+      <span class="tag">crowdsec</span><span class="tag">uptime-kuma</span><span class="tag">jellyfin</span>
+      <span class="tag">adguard</span><span class="tag">gitea</span><span class="tag">bookstack</span>
+      <span class="tag">openstack</span><span class="tag">splunk</span><span class="tag">checkmk</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="w">
+    <div class="fl-logo"><span>🏠</span><span><span class="fl-hl">Homelab Stack</span> Master Overview</span></div>
+    <p style="color:var(--mu);font-size:12px;font-family:var(--mf)">35+ Services · 5 Phasen · Foundation bereits aktiv · Stand 2025/2026</p>
+    <div style="margin-top:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:16px;font-size:11px;font-family:var(--mf)">
+      <span style="color:var(--c0)">🔥 OPNsense</span><span style="color:var(--dim)">·</span>
+      <span style="color:var(--gr)">🔀 Nginx PM</span><span style="color:var(--dim)">·</span>
+      <span style="color:var(--pu)">🔑 Authentik</span><span style="color:var(--dim)">·</span>
+      <span style="color:var(--c3)">💬 Matrix</span><span style="color:var(--dim)">·</span>
+      <span style="color:var(--c4)">🦙 Ollama</span><span style="color:var(--dim)">·</span>
+      <span style="color:var(--c2)">📷 Immich</span><span style="color:var(--dim)">·</span>
+      <span style="color:var(--yw)">⚡ n8n</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Progress bar
+const prog=document.getElementById('prog');
+window.addEventListener('scroll',()=>{const s=document.documentElement;prog.style.width=(s.scrollTop/(s.scrollHeight-s.clientHeight)*100)+'%';},{passive:true});
+// Nav scroll
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',window.scrollY>60),{passive:true});
+// Scroll hint
+setTimeout(()=>document.getElementById('scroll-h')?.classList.add('on'),1400);
+// Reveal on scroll
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');obs.unobserve(e.target);}});},{threshold:0.06,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.rv,.rvl,.rvr').forEach(el=>obs.observe(el));
+// Layer toggle
+function toggleLayer(head){const layer=head.closest('.layer');layer.classList.toggle('open');}
+// ═══════════════════════════════════════════
+// BACKGROUND SYSTEM — 3 Layers + Parallax
+// ═══════════════════════════════════════════
+let W, H, scrollY = 0, mouseX = 0, mouseY = 0;
+function getSize() { W = window.innerWidth; H = window.innerHeight; }
+getSize();
+window.addEventListener('resize', () => { getSize(); gridInit(); geoInit(); ptInit(); }, {passive:true});
+window.addEventListener('scroll', () => { scrollY = window.scrollY; }, {passive:true});
+window.addEventListener('mousemove', e => { mouseX = e.clientX / W - 0.5; mouseY = e.clientY / H - 0.5; }, {passive:true});
+
+// ── LAYER 1: PERSPECTIVE GRID ──
+const gc = document.getElementById('grid-canvas');
+const gctx = gc.getContext('2d');
+let gridLines = [];
+function gridInit() {
+  gc.width = W; gc.height = H;
+  gridLines = [];
+  const cols = 18, rows = 14;
+  for (let i = 0; i <= cols; i++) gridLines.push({type:'v', t: i/cols});
+  for (let j = 0; j <= rows; j++) gridLines.push({type:'h', t: j/rows});
+}
+gridInit();
+let gridOff = 0;
+function drawGrid() {
+  gctx.clearRect(0, 0, W, H);
+  const sy = scrollY * 0.18 + mouseY * 30;
+  const sx = mouseX * 20;
+  const vp = H * 0.42; // vanishing point Y
+  const vpx = W * 0.5 + sx;
+
+  // Perspective lines from vanishing point
+  const numRays = 16;
+  for (let i = 0; i < numRays; i++) {
+    const angle = (i / numRays) * Math.PI * 2;
+    const endX = vpx + Math.cos(angle) * W * 1.4;
+    const endY = vp + sy * 0.3 + Math.sin(angle) * H * 1.4;
+    const alpha = 0.028 + Math.sin(Date.now() * 0.0004 + i * 0.6) * 0.008;
+    gctx.beginPath();
+    gctx.moveTo(vpx, vp + sy * 0.3);
+    gctx.lineTo(endX, endY);
+    gctx.strokeStyle = `rgba(220,40,20,${alpha})`;
+    gctx.lineWidth = 0.7;
+    gctx.stroke();
+  }
+
+  // Horizontal rings (ellipses) receding into perspective
+  const rings = 9;
+  for (let r = 0; r < rings; r++) {
+    const prog = (r / rings + (scrollY * 0.0004 + Date.now() * 0.00006) % 1);
+    const p = prog % 1;
+    const y = vp + sy * 0.3 + p * H * 0.85;
+    const rx = (p * 0.85 + 0.15) * W * 0.65;
+    const ry = rx * 0.12 + p * 12;
+    const alpha = (1 - p) * 0.055;
+    if (alpha < 0.002) continue;
+    gctx.beginPath();
+    gctx.ellipse(vpx, y, rx, ry, 0, 0, Math.PI * 2);
+    gctx.strokeStyle = `rgba(200,35,15,${alpha})`;
+    gctx.lineWidth = 0.6;
+    gctx.stroke();
+  }
+
+  // Vertical grid lines converging
+  const vlines = 10;
+  for (let i = 0; i <= vlines; i++) {
+    const xRatio = i / vlines;
+    const startX = xRatio * W;
+    const endX2 = vpx + (startX - vpx) * 0.02;
+    const alpha2 = 0.022 + Math.abs(xRatio - 0.5) * 0.015;
+    gctx.beginPath();
+    gctx.moveTo(startX, H);
+    gctx.lineTo(endX2 + sx * (0.5 - xRatio), vp + sy * 0.3);
+    gctx.strokeStyle = `rgba(200,35,15,${alpha2})`;
+    gctx.lineWidth = 0.55;
+    gctx.stroke();
+  }
+}
+
+// ── LAYER 2: FLOATING GEO SHAPES (3 parallax speeds) ──
+const geoC = document.getElementById('geo-canvas');
+const geoctx = geoC.getContext('2d');
+let geoShapes = [];
+
+function hexPath(ctx, cx, cy, r, rot) {
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + rot;
+    i === 0 ? ctx.moveTo(cx + Math.cos(a)*r, cy + Math.sin(a)*r)
+             : ctx.lineTo(cx + Math.cos(a)*r, cy + Math.sin(a)*r);
+  }
+  ctx.closePath();
+}
+function triPath(ctx, cx, cy, r, rot) {
+  ctx.beginPath();
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2 + rot;
+    i === 0 ? ctx.moveTo(cx + Math.cos(a)*r, cy + Math.sin(a)*r)
+             : ctx.lineTo(cx + Math.cos(a)*r, cy + Math.sin(a)*r);
+  }
+  ctx.closePath();
+}
+function diamondPath(ctx, cx, cy, r, rot) {
+  ctx.beginPath();
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + rot;
+    const rr = i % 2 === 0 ? r : r * 0.45;
+    i === 0 ? ctx.moveTo(cx + Math.cos(a)*rr, cy + Math.sin(a)*rr)
+             : ctx.lineTo(cx + Math.cos(a)*rr, cy + Math.sin(a)*rr);
+  }
+  ctx.closePath();
+}
+
+function geoInit() {
+  geoC.width = W; geoC.height = H;
+  geoShapes = [];
+  const types = ['hex','hex','tri','diamond','hex','tri','diamond'];
+  const count = 26;
+  for (let i = 0; i < count; i++) {
+    const layer = Math.floor(Math.random() * 3); // 0=far, 1=mid, 2=near
+    geoShapes.push({
+      x: Math.random() * W,
+      y: Math.random() * H * 2.5 - H * 0.5,
+      r: layer === 0 ? (12 + Math.random()*22)
+       : layer === 1 ? (20 + Math.random()*32)
+       :               (10 + Math.random()*16),
+      rot: Math.random() * Math.PI * 2,
+      rotV: (Math.random() - 0.5) * 0.003,
+      type: types[Math.floor(Math.random() * types.length)],
+      layer,
+      // parallax speed per layer
+      pSpeed: layer === 0 ? 0.12 : layer === 1 ? 0.25 : 0.45,
+      // mouse parallax depth
+      mDepth: layer === 0 ? 8 : layer === 1 ? 18 : 32,
+      alpha: layer === 0 ? (0.04 + Math.random()*0.05)
+           : layer === 1 ? (0.06 + Math.random()*0.07)
+           :               (0.03 + Math.random()*0.04),
+      col: Math.random() < 0.65
+        ? `rgba(220,40,15,`
+        : Math.random() < 0.5 ? `rgba(200,80,0,` : `rgba(180,20,20,`,
+      pulse: Math.random() * Math.PI * 2,
+      pulseV: 0.008 + Math.random() * 0.012
+    });
+  }
+}
+geoInit();
+
+function drawGeo(ts) {
+  geoctx.clearRect(0, 0, W, H);
+  geoShapes.forEach(s => {
+    s.rot += s.rotV;
+    s.pulse += s.pulseV;
+    const px = s.x + mouseX * s.mDepth;
+    const py = s.y - scrollY * s.pSpeed + mouseY * s.mDepth * 0.6;
+    if (py < -s.r * 3 || py > H + s.r * 3) return;
+    const a = s.alpha * (0.7 + Math.sin(s.pulse) * 0.3);
+    geoctx.strokeStyle = s.col + a + ')';
+    geoctx.lineWidth = s.layer === 1 ? 1.1 : 0.7;
+    if (s.type === 'hex') hexPath(geoctx, px, py, s.r, s.rot);
+    else if (s.type === 'tri') triPath(geoctx, px, py, s.r, s.rot);
+    else diamondPath(geoctx, px, py, s.r, s.rot);
+    geoctx.stroke();
+    // inner glow for mid-layer
+    if (s.layer === 1) {
+      geoctx.strokeStyle = s.col + (a * 0.35) + ')';
+      geoctx.lineWidth = 3;
+      if (s.type === 'hex') hexPath(geoctx, px, py, s.r, s.rot);
+      else if (s.type === 'tri') triPath(geoctx, px, py, s.r, s.rot);
+      else diamondPath(geoctx, px, py, s.r, s.rot);
+      geoctx.stroke();
+    }
+  });
+}
+
+// ── LAYER 3: PARTICLES + NETWORK ──
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let pts = [];
+function ptInit() { canvas.width = W; canvas.height = H; }
+ptInit();
+class P {
+  constructor() { this.reset(true); }
+  reset(i) {
+    this.x = Math.random() * W; this.y = i ? Math.random() * H : H + 5;
+    this.vx = (Math.random()-.5)*.15; this.vy = -(Math.random()*.2+.05);
+    this.r = Math.random()*1.4+.3; this.life = i ? Math.random() : 0;
+    this.ml = Math.random()*.003+.0015;
+    // parallax layer for particles
+    this.pSpeed = Math.random() * 0.08;
+    this.mDepth = Math.random() * 12;
+    const p = Math.random();
+    this.c = p<.4 ? '210,35,20' : p<.65 ? '230,40,10' : p<.82 ? '200,80,0' : '230,120,30';
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy; this.life += this.ml;
+    if (this.x<-8||this.x>W+8||this.y<-8||this.life>1) this.reset(false);
+  }
+  draw() {
+    const px = this.x + mouseX * this.mDepth;
+    const py = this.y - scrollY * this.pSpeed;
+    const a = Math.sin(this.life * Math.PI) * 0.55;
+    ctx.beginPath(); ctx.arc(px, py, this.r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(${this.c},${a})`; ctx.fill();
+  }
+}
+for (let i = 0; i < 100; i++) pts.push(new P());
+
+function drawLines() {
+  const md = 110;
+  for (let i = 0; i < pts.length; i++) {
+    for (let j = i+1; j < pts.length; j++) {
+      const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
+      const d = Math.sqrt(dx*dx + dy*dy);
+      if (d < md) {
+        const a = (1 - d/md) * 0.045;
+        ctx.beginPath();
+        ctx.moveTo(pts[i].x + mouseX*pts[i].mDepth, pts[i].y - scrollY*pts[i].pSpeed);
+        ctx.lineTo(pts[j].x + mouseX*pts[j].mDepth, pts[j].y - scrollY*pts[j].pSpeed);
+        ctx.strokeStyle = `rgba(220,45,15,${a})`;
+        ctx.lineWidth = .4; ctx.stroke();
+      }
+    }
+  }
+}
+
+// ── MASTER ANIMATION LOOP ──
+function bgAnim(ts) {
+  ctx.clearRect(0, 0, W, H);
+  drawLines();
+  pts.forEach(p => { p.update(); p.draw(); });
+  drawGrid();
+  drawGeo(ts);
+  requestAnimationFrame(bgAnim);
+}
+bgAnim(0);
+
+// Parallax orbs
+const oa=document.getElementById('orb-a'),ob=document.getElementById('orb-b'),oc=document.getElementById('orb-c');
+let lastSY=0,ticking=false;
+window.addEventListener('scroll',()=>{lastSY=window.scrollY;if(!ticking){requestAnimationFrame(()=>{
+  if(oa)oa.style.transform=`translateY(${lastSY*.11}px) translateX(${mouseX*18}px)`;
+  if(ob)ob.style.transform=`translateY(${-lastSY*.08}px) translateX(${mouseX*-14}px)`;
+  if(oc)oc.style.transform=`translateY(${lastSY*.06}px) translateX(${mouseX*10}px)`;
+  ticking=false;});ticking=true;}},{passive:true});
+window.addEventListener('mousemove',()=>{
+  if(oa)oa.style.transform=`translateY(${lastSY*.11}px) translateX(${mouseX*18}px)`;
+  if(ob)ob.style.transform=`translateY(${-lastSY*.08}px) translateX(${mouseX*-14}px)`;
+  if(oc)oc.style.transform=`translateY(${lastSY*.06}px) translateX(${mouseX*10}px)`;
+},{passive:true});
+// Smooth scroll
+// TOOLTIP DATA
+const ND={
+  internet:{ico:'🌐',nm:'Internet / WAN',bg:'Eingang',col:'#8a6fc4',ds:'Externe Verbindungen — DNS, HTTP/HTTPS, VPN. Nichts kommt direkt zu den Services.',rows:[{k:'Ports',v:'80→443 · 51820 WireGuard · via Tailscale'},{k:'Schutz',v:'OPNsense blockiert alles außer explizit erlaubten Regeln'}],tags:['IPv4','IPv6','DNS']},
+  opnsense:{ico:'🛡️',nm:'OPNsense Firewall',bg:'Layer 0 — Pflicht',col:'#e2231a',ds:'Das Herzstück. Jedes Packet passiert OPNsense. Kein Service ist ohne diese Basis sicher.',rows:[{k:'IDS/IPS',v:'Suricata mit ET-Open Regeln — erkennt Angriffe Echtzeit'},{k:'VPN',v:'WireGuard Server + Client · OpenVPN · IPsec'},{k:'DNS',v:'Unbound Resolver · DNSSEC · DNS-over-TLS'},{k:'Port',v:'Web-UI :443 intern · SSH via Tailscale'}],tags:['Firewall','Suricata','WireGuard','Unbound','CARP']},
+  cloudflare:{ico:'☁️',nm:'Cloudflare Tunnel',bg:'Tunneling — Public',col:'#f59e0b',ds:'Öffentliche Services ohne einen Port am Router zu öffnen. DDoS-Schutz und Geo-Blocking gratis.',rows:[{k:'Setup',v:'cloudflared in Docker · outbound zu Cloudflare'},{k:'Domains',v:'*.domain.de → interne Services via NPM'},{k:'Vs. Pangolin',v:'Cloudflare = einfach · Pangolin = self-hosted'}],tags:['DDoS-Schutz','SSL','Zero-Trust','CDN']},
+  pangolin:{ico:'🦎',nm:'Pangolin',bg:'Tunneling — Self-Hosted',col:'#f97316',ds:'Self-hosted WireGuard Tunnel mit Reverse Proxy. Volle Kontrolle, eigener VPS als Endpunkt.',rows:[{k:'VPS',v:'ab 2€/Monat mit öffentlicher IP'},{k:'Stack',v:'Pangolin + Newt + Traefik in Docker'},{k:'Lernwert',v:'Sehr hoch — verstehst wie Tunnel wirklich funktionieren'}],tags:['WireGuard','VPS','Traefik','Self-hosted']},
+  tailscale:{ico:'🔒',nm:'Tailscale Mesh VPN',bg:'Privates VPN',col:'#22d3ee',ds:'Privates Mesh-VPN für alle Geräte. Handy, Laptop, Server — alle im selben virtuellen Netz.',rows:[{k:'Protokoll',v:'WireGuard unter der Haube'},{k:'MagicDNS',v:'100.x.x.x IPs + hostname.ts.net DNS'},{k:'Tipp',v:'Admin-Zugang zu Proxmox/TrueNAS von unterwegs'}],tags:['WireGuard','Mesh','MagicDNS','NAT-Traversal']},
+  npm:{ico:'🔀',nm:'Nginx Proxy Manager',bg:'Reverse Proxy — AKTIV ✅',col:'#a855f7',ds:'Der Traffic-Verteiler. SSL für alle Services, Forward-Auth zu Authentik, CrowdSec-Bouncer.',rows:[{k:'SSL',v:'Let\'s Encrypt · Wildcard via DNS-Challenge'},{k:'Forward Auth',v:'Authentik SSO vor jedem Proxy-Host'},{k:'Ports',v:'HTTP :80 → redirect · HTTPS :443 · GUI :81'}],tags:['SSL','Wildcard','Forward-Auth','CrowdSec']},
+  authentik:{ico:'🔑',nm:'Authentik',bg:'SSO — Identity Provider',col:'#c084fc',ds:'Single Sign-On für den gesamten Stack. OIDC, OAuth2, SAML — einmal einloggen, überall Zugang.',rows:[{k:'Protokolle',v:'OIDC · OAuth2 · SAML 2.0 · LDAP · Radius'},{k:'MFA',v:'TOTP · WebAuthn/FIDO2 · Duo'},{k:'Port',v:'GUI :9000 · HTTPS :9443 · LDAP :3389'}],tags:['OIDC','OAuth2','SAML','MFA','LDAP']},
+  proxmox:{ico:'🖥️',nm:'Proxmox VE',bg:'Hypervisor — AKTIV ✅',col:'#f97316',ds:'KVM + LXC. Web-UI, Cluster, Snapshots, Live-Migration. Bester freier Hypervisor.',rows:[{k:'VMs',v:'KVM + QEMU · PCIe-Passthrough für GPU/NIC'},{k:'LXC',v:'Leichtgewichtige Container auf Host-Kernel'},{k:'Port',v:'Web-UI :8006 (HTTPS)'}],tags:['KVM','LXC','ZFS','Cluster','PCIe-Passthrough']},
+  docker:{ico:'🐳',nm:'Docker + Dockge',bg:'Container Runtime',col:'#3b82f6',ds:'Container-Runtime. Dockge als leichtgewichtige GUI für Compose-Stack-Verwaltung.',rows:[{k:'Dockge',v:'Stack-Management via UI · Git-Integration'},{k:'Volumes',v:'Named Volumes auf TrueNAS NFS → persistent'},{k:'Port',v:'Dockge GUI :5001'}],tags:['Compose','Dockge','NFS-Volumes']},
+  kubernetes:{ico:'☸️',nm:'Kubernetes (K3s)',bg:'Orchestrierung — Lernen',col:'#6366f1',ds:'Container-Orchestrierung. K3s für Homelab. Lernwert enorm — absoluter Industrie-Standard.',rows:[{k:'K3s',v:'Leichtgewichtiges K8s · single binary'},{k:'Ingress',v:'Traefik als Ingress-Controller inklusive'},{k:'Tipp',v:'Parallel zu Docker — nicht als Ersatz!'}],tags:['K3s','Helm','Ingress','Self-Healing']},
+  storage:{ico:'💾',nm:'Storage Layer',bg:'Datenbasis des Stacks',col:'#34d399',ds:'TrueNAS als NAS, Proxmox ZFS lokal, PBS für VM-Backups — der komplette Storage-Layer.',rows:[{k:'TrueNAS',v:'ZFS RAIDZ · SMB · NFS · iSCSI'},{k:'PBS',v:'Inkrementell · dedupliziert · verschlüsselt'},{k:'3-2-1',v:'3 Kopien · 2 Medien · 1 offsite'}],tags:['ZFS','NFS','iSCSI','3-2-1-Backup']},
+  immich:{ico:'📸',nm:'Immich',bg:'Fotos — Phase 2',col:'#ec4899',ds:'Google Photos Ersatz. Auto-Upload, Gesichtserkennung, KI-Klassifizierung, Timeline.',rows:[{k:'Apps',v:'iOS + Android · im WLAN oder via NPM/Tailscale'},{k:'KI',v:'ML-Server für Gesichts- + CLIP-Suche'},{k:'Port',v:':2283 · OpenAPI für n8n'}],tags:['Fotos','KI','Auto-Upload']},
+  matrix:{ico:'💬',nm:'Matrix + Element',bg:'Messaging — Phase 3',col:'#a855f7',ds:'Self-hosted Chat. Federation, E2E, Spaces wie Discord. Brücken zu WhatsApp/Telegram möglich.',rows:[{k:'Server',v:'Synapse · oder Conduit (Rust, leichter)'},{k:'Client',v:'Element Web · Desktop · iOS + Android'},{k:'Port',v:'Synapse :8008 · Federation :8448'}],tags:['E2E','Federation','Bridges','Spaces']},
+  ollama:{ico:'🦙',nm:'Ollama',bg:'AI Backend — Phase 4',col:'#22d3ee',ds:'LLM-Backend. OpenAI-API-kompatibel — alle Clients die OpenAI können, funktionieren direkt.',rows:[{k:'Modelle',v:'Llama 3 · Mistral · Phi-3 · Gemma · 100+'},{k:'GPU',v:'NVIDIA (CUDA) · AMD (ROCm) · Intel Arc'},{k:'Port',v:':11434 · OpenAI-API kompatibel'}],tags:['LLM','GPU','CUDA','OpenAI-API']},
+  comfyui:{ico:'🎨',nm:'ComfyUI',bg:'Bildgenerierung — Phase 4',col:'#a855f7',ds:'Node-basierte Bildgenerierung. SDXL, Flux, SD3 mit Workflow-Automatisierung.',rows:[{k:'Modelle',v:'SDXL · Flux.1 · SD 3.5 · ControlNet · LoRA'},{k:'GPU',v:'Min. 8 GB VRAM für SDXL · 12+ für Flux'},{k:'Port',v:':8188 · REST API für n8n'}],tags:['SDXL','Flux','GPU','ControlNet']},
+  n8n:{ico:'⚡',nm:'n8n',bg:'Automation — Phase 3',col:'#f97316',ds:'Der Zement der alles verbindet. 500+ Integrationen, AI-Nodes für LLM-Workflows.',rows:[{k:'Integrationen',v:'Immich · Matrix · Gotify · Splunk · +500'},{k:'AI',v:'Direkte Verbindung zu Ollama (LangChain)'},{k:'Port',v:':5678 (GUI + REST API)'}],tags:['Automation','Webhooks','AI-Nodes']},
+  ansible:{ico:'⚙️',nm:'Ansible',bg:'Config Management — AKTIV ✅',col:'#f97316',ds:'SSH-basiertes Config-Management. Agentless — Playbooks für jeden Installations-Schritt.',rows:[{k:'Playbooks',v:'Idempotent · immer gleicher Endzustand'},{k:'Tipp',v:'In Gitea versionieren → reproduzierbar'},{k:'Vs. n8n',v:'Ansible = Server-Config · n8n = Workflows'}],tags:['Agentless','SSH','IaC']}
+};
+const ttEl=document.getElementById('tt'),ttBar=document.getElementById('tt-bar'),ttIco=document.getElementById('tt-ico'),ttNm=document.getElementById('tt-nm'),ttBg=document.getElementById('tt-bg'),ttDs=document.getElementById('tt-ds'),ttBd=document.getElementById('tt-bd');
+let ttT;
+function showTT(e,k){const d=ND[k];if(!d)return;clearTimeout(ttT);ttBar.style.background=`linear-gradient(90deg,${d.col},transparent)`;ttIco.textContent=d.ico;ttNm.textContent=d.nm;ttBg.textContent=d.bg;ttBg.style.cssText=`color:${d.col};border-color:${d.col}44;background:${d.col}11`;ttDs.textContent=d.ds;let h='';d.rows.forEach(r=>{h+=`<div style="display:flex;gap:8px;align-items:flex-start"><div style="font-size:9px;font-family:'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#3d2468;min-width:60px;flex-shrink:0;padding-top:2px">${r.k}</div><div style="font-size:11.5px;color:#e2d5ff;line-height:1.5">${r.v}</div></div>`;});if(d.tags)h+=`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px">${d.tags.map(t=>`<span style="font-size:9px;font-family:'DM Mono',monospace;padding:1px 6px;border-radius:3px;background:rgba(255,255,255,.04);border:1px solid #1a0f2e;color:#3d2468">${t}</span>`).join('')}</div>`;ttBd.innerHTML=h;posTT(e);ttEl.classList.add('show');}
+function hideTT(){ttT=setTimeout(()=>ttEl.classList.remove('show'),130);}
+function posTT(e){const vw=window.innerWidth,vh=window.innerHeight;let x=e.clientX+16,y=e.clientY-16;if(x+350>vw)x=e.clientX-354;if(y+420>vh)y=vh-430;if(y<60)y=60;ttEl.style.left=x+'px';ttEl.style.top=y+'px';}
+document.getElementById('tt').addEventListener('mouseenter',()=>clearTimeout(ttT));
+document.getElementById('tt').addEventListener('mouseleave',()=>hideTT());
+// add show class support
+const ttStyle=document.createElement('style');ttStyle.textContent='#tt.show{opacity:1!important;transform:translateY(0) scale(1)!important}';document.head.appendChild(ttStyle);
+document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'});}});});
+</script>
+</body>
+</html>
